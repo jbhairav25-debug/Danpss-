@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post a Job / Internship – DANPSS</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    .post-wrapper{display:grid;grid-template-columns:1fr 320px;gap:2rem;max-width:1100px;margin:2rem auto;padding:0 1.5rem}
+    /* ── Type Toggle ── */
+    .type-toggle{display:flex;background:var(--navy-mid);border:1px solid var(--border);border-radius:12px;padding:.375rem;margin-bottom:1.75rem}
+    .type-option{flex:1;padding:.625rem 1rem;border-radius:8px;cursor:pointer;text-align:center;font-size:.9rem;font-weight:600;color:var(--text-muted);transition:all .2s;border:none;background:none;font-family:inherit}
+    .type-option.active{background:var(--gold);color:var(--navy)}
+    /* ── Section heading ── */
+    .section-heading{font-family:Sora,sans-serif;font-weight:700;font-size:1rem;color:var(--text-head);margin:1.75rem 0 1.1rem;padding-bottom:.625rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.5rem}
+    /* ── Chip input ── */
+    .chip-input-wrap{background:var(--navy-mid);border:1px solid var(--border);border-radius:10px;padding:.5rem .75rem;display:flex;flex-wrap:wrap;gap:.4rem;min-height:46px;align-items:center;cursor:text}
+    .chip-input-wrap:focus-within{border-color:var(--gold)}
+    .chip-input-wrap input{background:none;border:none;outline:none;color:var(--text-head);font-size:.875rem;min-width:120px;flex:1;padding:.15rem 0}
+    .chip{display:inline-flex;align-items:center;gap:.4rem;background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.25);color:var(--gold);padding:.2rem .6rem;border-radius:6px;font-size:.8rem}
+    .chip button{background:none;border:none;cursor:pointer;color:var(--gold);padding:0;line-height:1;font-size:.75rem;opacity:.7}
+    .chip button:hover{opacity:1}
+    /* ── Preview Card ── */
+    .preview-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;transition:border-color .3s}
+    .preview-label{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:.35rem}
+    .preview-value{font-size:.9rem;color:var(--text-body);word-break:break-word}
+    /* ── Tips Panel ── */
+    .tip-panel{background:rgba(99,102,241,.04);border:1px solid rgba(99,102,241,.15);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1.25rem}
+    .tip-item{display:flex;align-items:flex-start;gap:.625rem;margin-bottom:.75rem;font-size:.825rem;color:var(--text-muted);line-height:1.45}
+    .tip-item:last-child{margin-bottom:0}
+    .tip-item i{color:var(--cyan);margin-top:.15rem;flex-shrink:0}
+    /* ── Character counter ── */
+    .char-count{font-size:.75rem;color:var(--text-muted);text-align:right;margin-top:.25rem}
+    /* ── Required star ── */
+    .req{color:var(--error)}
+    /* ── Step Progress ── */
+    .form-steps{display:flex;align-items:center;gap:0;margin-bottom:2rem}
+    .form-step{display:flex;align-items:center;gap:.5rem;font-size:.8125rem;font-weight:600;color:var(--text-muted)}
+    .form-step.active{color:var(--gold)}
+    .form-step.done{color:var(--success)}
+    .step-num{width:28px;height:28px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0}
+    .step-line{flex:1;height:2px;background:var(--border);margin:0 .5rem}
+    .step-line.done{background:var(--success)}
+    @media(max-width:900px){.post-wrapper{grid-template-columns:1fr}}
+    @media(max-width:600px){.form-steps{display:none}}
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="../index.html" class="navbar-brand">
+    <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+    DAN<span class="brand-accent">PSS</span>
+  </a>
+  <div class="navbar-actions">
+    <a href="dashboard-alumni.html" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+    <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6366F1,#4F46E5);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.875rem;color:var(--navy)">RS</div>
+  </div>
+</nav>
+
+<!-- Header Strip -->
+<div style="background:var(--navy-mid);border-bottom:1px solid var(--border);padding:1.5rem 2rem">
+  <div style="max-width:1100px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:var(--text-muted);margin-bottom:.5rem">
+      <a href="../index.html" style="color:var(--text-muted);text-decoration:none">Home</a>
+      <i class="fas fa-chevron-right" style="font-size:.65rem"></i>
+      <a href="dashboard-alumni.html" style="color:var(--text-muted);text-decoration:none">Dashboard</a>
+      <i class="fas fa-chevron-right" style="font-size:.65rem"></i>
+      <span style="color:var(--gold)">Post Opportunity</span>
+    </div>
+    <h1 style="font-family:Sora,sans-serif;font-size:1.625rem;font-weight:800;color:var(--text-head)">Post a Job or Internship</h1>
+    <p style="color:var(--text-muted);font-size:.9rem;margin-top:.3rem">Help students from your college by sharing opportunities at your organization</p>
+  </div>
+</div>
+
+<div class="post-wrapper">
+
+  <!-- FORM COLUMN -->
+  <div>
+    <!-- Step Indicator -->
+    <div class="form-steps">
+      <div class="form-step done" id="step1">
+        <div class="step-num"><i class="fas fa-check" style="font-size:.65rem"></i></div>
+        <span>Basic Details</span>
+      </div>
+      <div class="step-line done"></div>
+      <div class="form-step active" id="step2">
+        <div class="step-num">2</div>
+        <span>Role Requirements</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="form-step" id="step3">
+        <div class="step-num">3</div>
+        <span>Application Settings</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="form-step" id="step4">
+        <div class="step-num">4</div>
+        <span>Preview & Publish</span>
+      </div>
+    </div>
+
+    <form id="postJobForm" novalidate>
+
+      <!-- ── Type Toggle ── -->
+      <div class="type-toggle">
+        <button type="button" class="type-option active" onclick="setType('job',this)"><i class="fas fa-briefcase"></i> Full-time Job</button>
+        <button type="button" class="type-option" onclick="setType('intern',this)"><i class="fas fa-user-graduate"></i> Internship</button>
+        <button type="button" class="type-option" onclick="setType('both',this)"><i class="fas fa-layer-group"></i> Both</button>
+      </div>
+
+      <!-- ── Section 1: Basic Info ── -->
+      <div class="section-heading"><i class="fas fa-building" style="color:var(--gold)"></i> Company & Role</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Job Title <span class="req">*</span></label>
+          <input class="form-input" type="text" name="title" id="titleInput" placeholder="e.g. Software Engineer II" required oninput="updatePreview()" />
+          <span class="form-error" id="titleErr"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Company Name <span class="req">*</span></label>
+          <input class="form-input" type="text" name="company" id="companyInput" placeholder="e.g. Google" required oninput="updatePreview()" />
+          <span class="form-error" id="companyErr"></span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Department / Team</label>
+          <input class="form-input" type="text" name="department" placeholder="e.g. Google Cloud – Platform" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Industry <span class="req">*</span></label>
+          <select class="form-input" name="industry" required>
+            <option value="">Select industry</option>
+            <option>Technology / Software</option>
+            <option>FinTech</option>
+            <option>E-commerce</option>
+            <option>HealthTech</option>
+            <option>EdTech</option>
+            <option>Consulting</option>
+            <option>Manufacturing</option>
+            <option>Banking / Finance</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Work Location <span class="req">*</span></label>
+          <input class="form-input" type="text" name="location" id="locationInput" placeholder="e.g. Bengaluru, Karnataka" required oninput="updatePreview()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Work Mode <span class="req">*</span></label>
+          <select class="form-input" name="work_mode" id="modeInput" required onchange="updatePreview()">
+            <option value="">Select mode</option>
+            <option value="On-site">On-site</option>
+            <option value="Remote">Remote</option>
+            <option value="Hybrid">Hybrid</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ── Section 2: Compensation ── -->
+      <div class="section-heading"><i class="fas fa-rupee-sign" style="color:var(--gold)"></i> Compensation</div>
+
+      <div class="form-row" id="salaryRow">
+        <div class="form-group">
+          <label class="form-label">Salary / Package (LPA) <span class="req">*</span></label>
+          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:.5rem;align-items:center">
+            <input class="form-input" type="number" name="salary_min" id="salMinInput" placeholder="Min" min="0" step="0.5" oninput="updatePreview()">
+            <span style="color:var(--text-muted);font-size:.875rem">to</span>
+            <input class="form-input" type="number" name="salary_max" id="salMaxInput" placeholder="Max" min="0" step="0.5" oninput="updatePreview()">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Equity / Perks (optional)</label>
+          <input class="form-input" type="text" name="perks" placeholder="e.g. ESOPs, health insurance, food" />
+        </div>
+      </div>
+
+      <div class="form-row" id="stipendRow" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Monthly Stipend (₹) <span class="req">*</span></label>
+          <input class="form-input" type="number" name="stipend" id="stipendInput" placeholder="e.g. 60000" min="0" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Duration <span class="req">*</span></label>
+          <select class="form-input" name="duration">
+            <option value="">Select duration</option>
+            <option>1 Month</option>
+            <option>2 Months</option>
+            <option>3 Months</option>
+            <option>6 Months</option>
+            <option>12 Months</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ── Section 3: Requirements ── -->
+      <div class="section-heading"><i class="fas fa-tasks" style="color:var(--gold)"></i> Requirements</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Experience Level <span class="req">*</span></label>
+          <select class="form-input" name="experience" required>
+            <option value="">Select level</option>
+            <option>Fresher / Entry Level (0–1 yr)</option>
+            <option>Junior (1–3 yrs)</option>
+            <option>Mid (3–5 yrs)</option>
+            <option>Senior (5+ yrs)</option>
+            <option>Any / Open</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Minimum CGPA (optional)</label>
+          <input class="form-input" type="number" name="min_cgpa" placeholder="e.g. 7.5" min="0" max="10" step="0.1">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:1.1rem">
+        <label class="form-label">Eligible Branches <span class="req">*</span></label>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.5rem;margin-top:.375rem">
+          <label style="display:flex;align-items:center;gap:.5rem;font-size:.875rem;color:var(--text-body);cursor:pointer"><input type="checkbox" name="branches" value="CSE" style="accent-color:var(--gold)"> Computer Science</label>
+          <label style="display:flex;align-items:center;gap:.5rem;font-size:.875rem;color:var(--text-body);cursor:pointer"><input type="checkbox" name="branches" value="IT" style="accent-color:var(--gold)"> Information Technology</label>
+          <label style="display:flex;align-items:center;gap:.5rem;font-size:.875rem;color:var(--text-body);cursor:pointer"><input type="checkbox" name="branches" value="ECE" style="accent-color:var(--gold)"> Electronics & Comm.</label>
+          <label style="display:flex;align-items:center;gap:.5rem;font-size:.875rem;color:var(--text-body);cursor:pointer"><input type="checkbox" name="branches" value="EEE" style="accent-color:var(--gold)"> Electrical & Elect.</label>
+          <label style="display:flex;align-items:center;gap:.5rem;font-size:.875rem;color:var(--text-body);cursor:pointer"><input type="checkbox" name="branches" value="MECH" style="accent-color:var(--gold)"> Mechanical</label>
+          <label style="display:flex;align-items:center;gap:.5rem;font-size:.875rem;color:var(--text-body);cursor:pointer"><input type="checkbox" name="branches" value="ALL" checked style="accent-color:var(--gold)"> All Branches</label>
+        </div>
+      </div>
+
+      <!-- Skills Chip Input -->
+      <div class="form-group" style="margin-bottom:1.1rem">
+        <label class="form-label">Required Skills <span class="req">*</span></label>
+        <div class="chip-input-wrap" id="skillChips" onclick="document.getElementById('skillInputField').focus()">
+          <input type="text" id="skillInputField" placeholder="Type a skill and press Enter…" onkeydown="addSkillChip(event)">
+        </div>
+        <div style="font-size:.75rem;color:var(--text-muted);margin-top:.3rem">Press <kbd style="background:rgba(0,0,0,0.06);border:1px solid var(--border);padding:.05rem .35rem;border-radius:4px">Enter</kbd> to add each skill</div>
+      </div>
+
+      <!-- ── Section 4: Description ── -->
+      <div class="section-heading"><i class="fas fa-align-left" style="color:var(--gold)"></i> Role Description</div>
+
+      <div class="form-group" style="margin-bottom:1.1rem">
+        <label class="form-label">Job Description <span class="req">*</span></label>
+        <textarea class="form-input" name="description" id="descInput" rows="6" placeholder="Describe the role, responsibilities, day-to-day work, team culture..." oninput="countChars(this,'descCount',2000)" required></textarea>
+        <div class="char-count"><span id="descCount">0</span>/2000 characters</div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:1.1rem">
+        <label class="form-label">What We Offer</label>
+        <textarea class="form-input" name="benefits" rows="3" placeholder="Perks, learning culture, growth opportunities, team size..."></textarea>
+      </div>
+
+      <!-- ── Section 5: Application Settings ── -->
+      <div class="section-heading"><i class="fas fa-cog" style="color:var(--gold)"></i> Application Settings</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Application Deadline <span class="req">*</span></label>
+          <input class="form-input" type="date" name="deadline" id="deadlineInput" required oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max Applications</label>
+          <input class="form-input" type="number" name="max_applications" placeholder="Leave blank for unlimited" min="1">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Application Link / Email <span class="req">*</span></label>
+          <input class="form-input" type="text" name="apply_url" placeholder="https://careers.google.com/… or hr@company.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Number of Openings</label>
+          <input class="form-input" type="number" name="openings" placeholder="e.g. 3" min="1" id="openingsInput" oninput="updatePreview()">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:1.75rem">
+        <label class="form-label">Referral Message (optional)</label>
+        <textarea class="form-input" name="referral_note" rows="3" placeholder="Add a personal note for students applying via your referral..."></textarea>
+      </div>
+
+      <!-- ── Agreement ── -->
+      <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.5rem">
+        <label style="display:flex;align-items:flex-start;gap:.75rem;cursor:pointer">
+          <input type="checkbox" id="agreeCheck" name="agree" style="accent-color:var(--gold);margin-top:.2rem;width:16px;height:16px">
+          <span style="font-size:.85rem;color:var(--text-body);line-height:1.55">I confirm that the information provided is accurate and this opportunity is legitimate. I understand that DANPSS may verify and remove posts that violate community guidelines.</span>
+        </label>
+      </div>
+
+      <!-- ── Submit Buttons ── -->
+      <div style="display:flex;gap:.875rem;flex-wrap:wrap">
+        <button type="button" class="btn btn-outline" style="flex:1" onclick="saveDraft()"><i class="fas fa-save"></i> Save as Draft</button>
+        <button type="submit" class="btn btn-primary" style="flex:2" id="publishBtn"><i class="fas fa-rocket"></i> Publish Opportunity</button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- RIGHT SIDEBAR -->
+  <div>
+    <!-- Live Preview Card -->
+    <div style="position:sticky;top:80px;display:flex;flex-direction:column;gap:1.25rem">
+      <div>
+        <div style="font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:.875rem"><i class="fas fa-eye" style="color:var(--gold);margin-right:.35rem"></i>Live Preview</div>
+        <div class="preview-card" id="previewCard">
+          <div style="display:flex;align-items:center;gap:.875rem;margin-bottom:1rem">
+            <div style="width:44px;height:44px;border-radius:10px;background:rgba(245,166,35,.1);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold);font-size:.875rem" id="prevLogo">?</div>
+            <div>
+              <div style="font-weight:700;font-size:.925rem;color:var(--text-head)" id="prevTitle">Your Job Title</div>
+              <div style="font-size:.8rem;color:var(--text-muted)" id="prevCompany">Company Name</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:.375rem;margin-bottom:.875rem" id="prevMeta"></div>
+          <div style="margin-bottom:.75rem">
+            <div class="preview-label">Package</div>
+            <div class="preview-value" id="prevSalary" style="color:var(--gold);font-weight:600">—</div>
+          </div>
+          <div style="margin-bottom:.875rem">
+            <div class="preview-label">Location</div>
+            <div class="preview-value" id="prevLocation">—</div>
+          </div>
+          <div>
+            <div class="preview-label">Deadline</div>
+            <div class="preview-value" id="prevDeadline">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tips Panel -->
+      <div class="tip-panel">
+        <div style="font-size:.875rem;font-weight:700;color:var(--cyan);margin-bottom:.875rem"><i class="fas fa-lightbulb"></i> Tips for Better Reach</div>
+        <div class="tip-item"><i class="fas fa-check-circle"></i>Be specific about required skills to get better-matched applicants</div>
+        <div class="tip-item"><i class="fas fa-check-circle"></i>Mention growth opportunities — students value learning over salary</div>
+        <div class="tip-item"><i class="fas fa-check-circle"></i>A referral note from you increases application rate by 3×</div>
+        <div class="tip-item"><i class="fas fa-check-circle"></i>Shorter deadlines create urgency — 2–3 weeks is optimal</div>
+      </div>
+
+      <!-- Visibility Info -->
+      <div style="background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem">
+        <div style="font-size:.875rem;font-weight:700;color:var(--text-head);margin-bottom:.875rem"><i class="fas fa-broadcast-tower" style="color:var(--gold);margin-right:.35rem"></i>Visibility</div>
+        <div style="display:flex;flex-direction:column;gap:.625rem">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:.825rem;color:var(--text-muted)">DANPSS Students</span>
+            <span style="font-size:.8rem;color:var(--success);font-weight:600"><i class="fas fa-check"></i> Visible</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:.825rem;color:var(--text-muted)">AI Recommendation Feed</span>
+            <span style="font-size:.8rem;color:var(--success);font-weight:600"><i class="fas fa-check"></i> Included</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:.825rem;color:var(--text-muted)">Placement Officer notified</span>
+            <span style="font-size:.8rem;color:var(--success);font-weight:600"><i class="fas fa-check"></i> Auto-notified</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:.825rem;color:var(--text-muted)">Active Duration</span>
+            <span style="font-size:.8rem;color:var(--gold);font-weight:600">Until deadline</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end wrapper -->
+
+<!-- Success Modal -->
+<div id="successModal" style="position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:999;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)">
+  <div style="background:var(--navy-mid);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2.5rem;text-align:center;max-width:420px;width:90%;box-shadow:var(--shadow)">
+    <div style="width:72px;height:72px;border-radius:50%;background:rgba(0,200,150,.12);border:2px solid var(--success);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;font-size:1.75rem;color:var(--success)"><i class="fas fa-check"></i></div>
+    <h2 style="font-family:Sora,sans-serif;font-size:1.375rem;font-weight:800;color:var(--text-head);margin-bottom:.625rem">Job Published Successfully! 🎉</h2>
+    <p style="color:var(--text-muted);font-size:.9rem;line-height:1.55;margin-bottom:1.5rem">Your opportunity is now live and will be shown to eligible students. Our AI will match it with the best-fit candidates.</p>
+    <div style="display:flex;gap:.75rem;justify-content:center">
+      <a href="jobs.html" class="btn btn-outline">View All Jobs</a>
+      <a href="dashboard-alumni.html" class="btn btn-primary">Back to Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+  /* ── Type toggle ── */
+  let currentType = 'job';
+  function setType(type, btn) {
+    currentType = type;
+    document.querySelectorAll('.type-option').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('salaryRow').style.display = (type === 'intern') ? 'none' : '';
+    document.getElementById('stipendRow').style.display = (type === 'job') ? 'none' : '';
+  }
+
+  /* ── Skill chips ── */
+  const skills = [];
+  function addSkillChip(e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const val = e.target.value.trim();
+    if (!val || skills.includes(val)) { e.target.value = ''; return; }
+    skills.push(val);
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.innerHTML = `${val} <button type="button" onclick="removeSkill('${val}',this)"><i class="fas fa-times"></i></button>`;
+    document.getElementById('skillChips').insertBefore(chip, e.target);
+    e.target.value = '';
+  }
+  function removeSkill(val, btn) {
+    const idx = skills.indexOf(val);
+    if (idx > -1) skills.splice(idx, 1);
+    btn.parentElement.remove();
+  }
+
+  /* ── Char counter ── */
+  function countChars(el, countId, max) {
+    const n = el.value.length;
+    document.getElementById(countId).textContent = n;
+    if (n > max) el.value = el.value.substring(0, max);
+  }
+
+  /* ── Live Preview ── */
+  function updatePreview() {
+    const title = document.getElementById('titleInput').value || 'Your Job Title';
+    const company = document.getElementById('companyInput').value || 'Company Name';
+    const location = document.getElementById('locationInput').value || '—';
+    const mode = document.getElementById('modeInput').value;
+    const salMin = document.getElementById('salMinInput').value;
+    const salMax = document.getElementById('salMaxInput').value;
+    const deadline = document.getElementById('deadlineInput').value;
+    const openings = document.getElementById('openingsInput').value;
+
+    document.getElementById('prevTitle').textContent = title;
+    document.getElementById('prevCompany').textContent = company;
+    document.getElementById('prevLogo').textContent = company ? company.charAt(0).toUpperCase() : '?';
+    document.getElementById('prevLocation').textContent = location;
+    document.getElementById('prevDeadline').textContent = deadline ? new Date(deadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+
+    if (salMin && salMax) document.getElementById('prevSalary').textContent = `₹${salMin}–${salMax} LPA`;
+    else if (salMin) document.getElementById('prevSalary').textContent = `₹${salMin}+ LPA`;
+    else document.getElementById('prevSalary').textContent = '—';
+
+    const metaEl = document.getElementById('prevMeta');
+    metaEl.innerHTML = '';
+    const chips = [
+      currentType === 'intern' ? 'Internship' : 'Full-time',
+      mode,
+      openings ? `${openings} Opening${openings > 1 ? 's' : ''}` : null
+    ].filter(Boolean);
+    chips.forEach(c => {
+      const s = document.createElement('span');
+      s.style.cssText = 'background:rgba(0,0,0,0.04);border:1px solid var(--border);border-radius:5px;padding:.15rem .5rem;font-size:.75rem;color:var(--text-muted)';
+      s.textContent = c;
+      metaEl.appendChild(s);
+    });
+  }
+
+  /* ── Save Draft ── */
+  function saveDraft() {
+    const btn = event.target;
+    btn.innerHTML = '<i class="fas fa-check"></i> Saved!';
+    btn.style.borderColor = 'var(--success)';
+    btn.style.color = 'var(--success)';
+    setTimeout(() => { btn.innerHTML = '<i class="fas fa-save"></i> Save as Draft'; btn.style.borderColor = ''; btn.style.color = ''; }, 2500);
+  }
+
+  /* ── Form Submit ── */
+  document.getElementById('postJobForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    let valid = true;
+
+    // Title
+    const title = document.getElementById('titleInput');
+    const titleErr = document.getElementById('titleErr');
+    if (!title.value.trim()) { titleErr.textContent = 'Job title is required'; titleErr.style.display = 'block'; valid = false; }
+    else { titleErr.textContent = ''; titleErr.style.display = 'none'; }
+
+    // Company
+    const company = document.getElementById('companyInput');
+    const companyErr = document.getElementById('companyErr');
+    if (!company.value.trim()) { companyErr.textContent = 'Company name is required'; companyErr.style.display = 'block'; valid = false; }
+    else { companyErr.textContent = ''; companyErr.style.display = 'none'; }
+
+    // Agreement
+    if (!document.getElementById('agreeCheck').checked) {
+      alert('Please confirm the accuracy of the information before publishing.');
+      valid = false;
+    }
+
+    if (valid) {
+      document.getElementById('successModal').style.display = 'flex';
+    }
+  });
+
+  /* ── Set today as min date for deadline ── */
+  document.getElementById('deadlineInput').min = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alumni Dashboard – DANPSS</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    /* ── Notification Panel ── */
+    .notif-panel{position:absolute;right:0;top:calc(100% + .5rem);width:360px;background:var(--navy-mid);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow);z-index:500;display:none;overflow:hidden}
+    .notif-panel.open{display:block;animation:fadeIn .2s ease}
+    .notif-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+    /* ── Mentee Request Card ── */
+    .mentee-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;display:flex;align-items:center;gap:1rem;transition:border-color .2s}
+    .mentee-card:hover{border-color:var(--gold)}
+    .mentee-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#6366F1,#4F46E5);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.875rem;color:var(--navy);flex-shrink:0}
+    .mentee-info{flex:1;min-width:0}
+    .mentee-name{font-weight:600;color:var(--text-head);font-size:.9rem}
+    .mentee-meta{font-size:.8rem;color:var(--text-muted);margin-top:.15rem}
+    /* ── Post Card ── */
+    .post-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;transition:border-color .2s}
+    .post-card:hover{border-color:var(--border-active)}
+    /* ── Skill Tag ── */
+    .stag{display:inline-block;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2);color:var(--cyan);padding:.2rem .6rem;border-radius:6px;font-size:.75rem;margin:.15rem}
+    .sidebar-toggle{display:none}
+    @media(max-width:768px){.sidebar-toggle{display:flex}}
+    /* ── Impact meter ── */
+    .impact-bar{height:8px;background:rgba(0,0,0,0.05);border-radius:4px;overflow:hidden;margin-top:.5rem}
+    .impact-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--gold-light))}
+    /* ── Timeline ── */
+    .timeline-item{display:flex;gap:1rem;padding-bottom:1.25rem;position:relative}
+    .timeline-item:not(:last-child)::before{content:'';position:absolute;left:18px;top:36px;bottom:0;width:2px;background:var(--border)}
+    .timeline-dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.8rem}
+    /* ── Modal ── */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:1000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+    .modal-overlay.open{display:flex;animation:fadeIn .2s ease}
+    .modal-box{background:var(--navy-mid);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;width:90%;max-width:520px;box-shadow:var(--shadow)}
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div style="display:flex;align-items:center;gap:1rem">
+    <button class="hamburger sidebar-toggle" id="sidebarToggle"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="navbar-brand">
+      <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+      DAN<span class="brand-accent">PSS</span>
+    </a>
+  </div>
+  <div class="navbar-actions" style="position:relative">
+    <button style="background:rgba(0,0,0,0.05);border:1px solid var(--border);border-radius:8px;padding:.5rem .875rem;color:var(--text-muted);font-size:.875rem;display:flex;align-items:center;gap:.5rem">
+      <i class="fas fa-plus"></i> Post a Job
+    </button>
+    <div style="position:relative">
+      <button id="notifBell" style="width:38px;height:38px;background:rgba(0,0,0,0.05);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);position:relative">
+        <i class="fas fa-bell"></i>
+        <span style="position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--gold);border:1.5px solid rgba(0,0,0,0.15)"></span>
+      </button>
+      <div class="notif-panel" id="notifPanel">
+        <div class="notif-header">
+          <span class="card-title" style="font-size:.9rem">Notifications</span>
+          <span style="font-size:.75rem;color:var(--gold);cursor:pointer">Mark all read</span>
+        </div>
+        <div style="max-height:340px;overflow-y:auto">
+          <div class="notif-item unread">
+            <div class="notif-icon-wrap" style="background:rgba(99,102,241,.1);color:var(--cyan)"><i class="fas fa-user-graduate"></i></div>
+            <div><div class="notif-title">New Mentorship Request</div><div class="notif-desc">Arjun Mehta (3rd year, CS) wants you as mentor</div></div>
+            <div class="notif-time">5m</div>
+          </div>
+          <div class="notif-item unread">
+            <div class="notif-icon-wrap" style="background:rgba(245,166,35,.1);color:var(--gold)"><i class="fas fa-briefcase"></i></div>
+            <div><div class="notif-title">Job Post Live</div><div class="notif-desc">Your job post at Google has 14 new applicants</div></div>
+            <div class="notif-time">2h</div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-icon-wrap" style="background:rgba(0,200,150,.1);color:var(--success)"><i class="fas fa-check-circle"></i></div>
+            <div><div class="notif-title">Session Scheduled</div><div class="notif-desc">Priya Nair confirmed your 1:1 on Saturday 4 PM</div></div>
+            <div class="notif-time">1d</div>
+          </div>
+        </div>
+        <div style="padding:.75rem 1.25rem;border-top:1px solid var(--border);text-align:center">
+          <a href="#" style="font-size:.8125rem;color:var(--gold)">View all notifications</a>
+        </div>
+      </div>
+    </div>
+    <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6366F1,#4F46E5);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.875rem;color:var(--navy)">RS</div>
+  </div>
+</nav>
+
+<div class="dashboard-wrapper">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user">
+        <div class="user-avatar" style="background:linear-gradient(135deg,#6366F1,#4F46E5);color:var(--navy)">RS</div>
+        <div>
+          <div class="user-name">Riya Sharma</div>
+          <div class="user-role">Alumni · Google SWE</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Overview</div>
+      <a href="dashboard-alumni.html" class="sidebar-link active"><i class="fas fa-home"></i> Dashboard</a>
+      <a href="#" class="sidebar-link"><i class="fas fa-user-circle"></i> My Profile</a>
+      <a href="#" class="sidebar-link"><i class="fas fa-users"></i> My Network</a>
+
+      <div class="sidebar-section">Mentorship</div>
+      <a href="#" class="sidebar-link"><i class="fas fa-inbox"></i> Mentee Requests <span class="sidebar-badge">4</span></a>
+      <a href="#" class="sidebar-link"><i class="fas fa-calendar-alt"></i> Scheduled Sessions</a>
+      <a href="#" class="sidebar-link"><i class="fas fa-history"></i> Past Sessions</a>
+
+      <div class="sidebar-section">Jobs & Posts</div>
+      <a href="post-job.html" class="sidebar-link"><i class="fas fa-plus-circle"></i> Post a Job</a>
+      <a href="#" class="sidebar-link"><i class="fas fa-list-alt"></i> My Job Posts <span class="sidebar-badge">3</span></a>
+      <a href="#" class="sidebar-link"><i class="fas fa-users-cog"></i> Applicants</a>
+
+      <div class="sidebar-section">Community</div>
+      <a href="#" class="sidebar-link"><i class="fas fa-rss"></i> Alumni Feed</a>
+      <a href="#" class="sidebar-link"><i class="fas fa-trophy"></i> Leaderboard</a>
+
+      <div class="sidebar-section">Account</div>
+      <a href="#" class="sidebar-link"><i class="fas fa-cog"></i> Settings</a>
+      <a href="login.html" class="sidebar-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="dashboard-main">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Welcome back, Riya 👋</h1>
+        <p class="page-subtitle">You've helped <span style="color:var(--gold)">8 students</span> this month — keep making a difference!</p>
+      </div>
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+        <button onclick="document.getElementById('postModal').classList.add('open')" class="btn btn-outline btn-sm"><i class="fas fa-edit"></i> Share Update</button>
+        <a href="post-job.html" class="btn btn-primary btn-sm"><i class="fas fa-briefcase"></i> Post a Job</a>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:rgba(99,102,241,.1);color:var(--cyan)"><i class="fas fa-user-graduate"></i></div>
+          <span class="stat-trend trend-up"><i class="fas fa-arrow-up"></i>+2</span>
+        </div>
+        <div class="stat-value counter" data-target="12">0</div>
+        <div class="stat-label">Active Mentees</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:rgba(245,166,35,.12);color:var(--gold)"><i class="fas fa-calendar-check"></i></div>
+          <span class="stat-trend trend-up"><i class="fas fa-arrow-up"></i>+5</span>
+        </div>
+        <div class="stat-value counter" data-target="34">0</div>
+        <div class="stat-label">Sessions Completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:rgba(0,200,150,.1);color:var(--success)"><i class="fas fa-briefcase"></i></div>
+          <span class="stat-trend trend-up"><i class="fas fa-arrow-up"></i>+1</span>
+        </div>
+        <div class="stat-value counter" data-target="3">0</div>
+        <div class="stat-label">Active Job Posts</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:rgba(123,104,238,.1);color:#7B68EE"><i class="fas fa-star"></i></div>
+          <span style="font-size:.8rem;color:var(--gold);font-weight:600">Top 5%</span>
+        </div>
+        <div class="stat-value" style="font-size:1.75rem">4.9 ★</div>
+        <div class="stat-label">Mentor Rating</div>
+      </div>
+    </div>
+
+    <!-- 2-Col Layout -->
+    <div style="display:grid;grid-template-columns:1fr 360px;gap:1.5rem;margin-bottom:1.5rem">
+
+      <!-- Left: Mentee Requests + Activity -->
+      <div style="display:flex;flex-direction:column;gap:1.5rem">
+
+        <!-- Pending Mentee Requests -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-inbox" style="color:var(--cyan);margin-right:.5rem"></i>Pending Mentee Requests</h3>
+            <span style="font-size:.8rem;background:rgba(99,102,241,.1);color:var(--cyan);padding:.2rem .6rem;border-radius:6px">4 New</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:.875rem">
+
+            <!-- Request 1 -->
+            <div class="mentee-card">
+              <div class="mentee-avatar">AM</div>
+              <div class="mentee-info">
+                <div class="mentee-name">Arjun Mehta</div>
+                <div class="mentee-meta">3rd Year · Computer Science · CGPA 8.4</div>
+                <div style="margin-top:.5rem;font-size:.8rem;color:var(--text-body);line-height:1.4">"I'm preparing for SDE roles at top product companies. Would love guidance on DSA and system design."</div>
+                <div style="margin-top:.5rem">
+                  <span class="stag">Data Structures</span><span class="stag">System Design</span><span class="stag">C++</span>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:.5rem">
+                <button class="btn btn-primary btn-sm" style="white-space:nowrap" onclick="acceptMentee(this)"><i class="fas fa-check"></i> Accept</button>
+                <button class="btn btn-outline btn-sm" style="white-space:nowrap"><i class="fas fa-times"></i> Decline</button>
+              </div>
+            </div>
+
+            <!-- Request 2 -->
+            <div class="mentee-card">
+              <div class="mentee-avatar" style="background:linear-gradient(135deg,#7B68EE,#5a4bd1)">PN</div>
+              <div class="mentee-info">
+                <div class="mentee-name">Priya Nair</div>
+                <div class="mentee-meta">Final Year · Information Technology · CGPA 9.0</div>
+                <div style="margin-top:.5rem;font-size:.8rem;color:var(--text-body);line-height:1.4">"I have a Google interview in 6 weeks. Need help with mock interviews and interview strategy."</div>
+                <div style="margin-top:.5rem">
+                  <span class="stag">Interviews</span><span class="stag">LeetCode</span><span class="stag">Python</span>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:.5rem">
+                <button class="btn btn-primary btn-sm" style="white-space:nowrap" onclick="acceptMentee(this)"><i class="fas fa-check"></i> Accept</button>
+                <button class="btn btn-outline btn-sm" style="white-space:nowrap"><i class="fas fa-times"></i> Decline</button>
+              </div>
+            </div>
+
+            <!-- Request 3 -->
+            <div class="mentee-card">
+              <div class="mentee-avatar" style="background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--navy)">RK</div>
+              <div class="mentee-info">
+                <div class="mentee-name">Rahul Kumar</div>
+                <div class="mentee-meta">2nd Year · Electronics & CS · CGPA 7.8</div>
+                <div style="margin-top:.5rem;font-size:.8rem;color:var(--text-body);line-height:1.4">"I want to transition from hardware to software. Need career roadmap guidance."</div>
+                <div style="margin-top:.5rem">
+                  <span class="stag">Career Switch</span><span class="stag">Web Dev</span><span class="stag">JavaScript</span>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:.5rem">
+                <button class="btn btn-primary btn-sm" style="white-space:nowrap" onclick="acceptMentee(this)"><i class="fas fa-check"></i> Accept</button>
+                <button class="btn btn-outline btn-sm" style="white-space:nowrap"><i class="fas fa-times"></i> Decline</button>
+              </div>
+            </div>
+
+            <a href="#" style="text-align:center;font-size:.8125rem;color:var(--gold);display:block;padding-top:.25rem">View 1 more request →</a>
+          </div>
+        </div>
+
+        <!-- My Job Posts Performance -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-chart-line" style="color:var(--gold);margin-right:.5rem"></i>My Job Posts Performance</h3>
+            <a href="post-job.html" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> New Post</a>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Role</th>
+                <th>Company</th>
+                <th>Posted</th>
+                <th>Applicants</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Software Engineer II</strong><div style="font-size:.75rem;color:var(--text-muted)">Full-time · Bengaluru</div></td>
+                <td><span style="color:var(--text-body)">Google</span></td>
+                <td>Mar 12</td>
+                <td><span style="color:var(--cyan);font-weight:600">47</span></td>
+                <td><span class="badge badge-success">Active</span></td>
+                <td><button class="btn btn-outline btn-sm">View</button></td>
+              </tr>
+              <tr>
+                <td><strong>SDE Intern – Summer</strong><div style="font-size:.75rem;color:var(--text-muted)">Internship · Remote</div></td>
+                <td><span style="color:var(--text-body)">Google</span></td>
+                <td>Mar 5</td>
+                <td><span style="color:var(--cyan);font-weight:600">83</span></td>
+                <td><span class="badge badge-success">Active</span></td>
+                <td><button class="btn btn-outline btn-sm">View</button></td>
+              </tr>
+              <tr>
+                <td><strong>ML Engineer</strong><div style="font-size:.75rem;color:var(--text-muted)">Full-time · Hyderabad</div></td>
+                <td><span style="color:var(--text-body)">Google</span></td>
+                <td>Feb 20</td>
+                <td><span style="color:var(--text-muted);font-weight:600">31</span></td>
+                <td><span class="badge badge-warning">Closed</span></td>
+                <td><button class="btn btn-outline btn-sm">Repost</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div style="display:flex;flex-direction:column;gap:1.5rem">
+
+        <!-- Alumni Profile Card -->
+        <div class="card" style="text-align:center">
+          <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#6366F1,#4F46E5);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.5rem;color:var(--navy);margin:0 auto .75rem">RS</div>
+          <div style="font-weight:700;font-size:1rem;color:var(--text-head)">Riya Sharma</div>
+          <div style="font-size:.825rem;color:var(--text-muted);margin-top:.2rem">Software Engineer II @ Google</div>
+          <div style="font-size:.8rem;color:var(--text-muted);margin-top:.15rem"><i class="fas fa-map-marker-alt" style="color:var(--gold);margin-right:.3rem"></i>Bengaluru · Batch 2021</div>
+          <div style="margin:.875rem 0;padding:.875rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;text-align:center">
+            <div><div style="font-weight:700;color:var(--gold)">12</div><div style="font-size:.75rem;color:var(--text-muted)">Mentees</div></div>
+            <div><div style="font-weight:700;color:var(--cyan)">34</div><div style="font-size:.75rem;color:var(--text-muted)">Sessions</div></div>
+            <div><div style="font-weight:700;color:var(--success)">3</div><div style="font-size:.75rem;color:var(--text-muted)">Placed</div></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center;margin-bottom:.875rem">
+            <span class="stag">Python</span><span class="stag">Go</span><span class="stag">React</span><span class="stag">GCP</span><span class="stag">DSA</span>
+          </div>
+          <button class="btn btn-outline btn-sm" style="width:100%"><i class="fas fa-edit"></i> Edit Profile</button>
+        </div>
+
+        <!-- Impact Tracker -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-trophy" style="color:var(--gold);margin-right:.5rem"></i>Impact Tracker</h3>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:1rem">
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:.35rem">
+                <span style="font-size:.8rem;color:var(--text-body)">Students Placed via Referrals</span>
+                <span style="font-size:.8rem;color:var(--gold);font-weight:600">3/5</span>
+              </div>
+              <div class="impact-bar"><div class="impact-fill" style="width:60%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:.35rem">
+                <span style="font-size:.8rem;color:var(--text-body)">Profile Completion</span>
+                <span style="font-size:.8rem;color:var(--gold);font-weight:600">88%</span>
+              </div>
+              <div class="impact-bar"><div class="impact-fill" style="width:88%;background:linear-gradient(90deg,var(--cyan),#4F46E5)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:.35rem">
+                <span style="font-size:.8rem;color:var(--text-body)">Monthly Session Goal</span>
+                <span style="font-size:.8rem;color:var(--gold);font-weight:600">8/10</span>
+              </div>
+              <div class="impact-bar"><div class="impact-fill" style="width:80%;background:linear-gradient(90deg,var(--success),#00e09e)"></div></div>
+            </div>
+            <div style="background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.15);border-radius:10px;padding:.875rem;text-align:center">
+              <i class="fas fa-medal" style="color:var(--gold);font-size:1.25rem"></i>
+              <div style="font-weight:600;color:var(--gold);margin-top:.35rem;font-size:.875rem">Top Mentor Badge</div>
+              <div style="font-size:.75rem;color:var(--text-muted);margin-top:.15rem">2 more placements to unlock</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upcoming Sessions -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-calendar-alt" style="color:var(--cyan);margin-right:.5rem"></i>Upcoming Sessions</h3>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:.75rem">
+            <div style="background:rgba(99,102,241,.04);border:1px solid rgba(99,102,241,.15);border-radius:10px;padding:.875rem">
+              <div style="display:flex;justify-content:space-between;margin-bottom:.3rem">
+                <span style="font-weight:600;font-size:.875rem;color:var(--text-head)">Mock Interview – Priya</span>
+                <span style="font-size:.75rem;color:var(--cyan)">Sat 4:00 PM</span>
+              </div>
+              <div style="font-size:.8rem;color:var(--text-muted)">Google L4 System Design prep · 60 min</div>
+            </div>
+            <div style="background:rgba(245,166,35,.04);border:1px solid rgba(245,166,35,.12);border-radius:10px;padding:.875rem">
+              <div style="display:flex;justify-content:space-between;margin-bottom:.3rem">
+                <span style="font-weight:600;font-size:.875rem;color:var(--text-head)">Career Chat – Arjun</span>
+                <span style="font-size:.75rem;color:var(--gold)">Sun 6:00 PM</span>
+              </div>
+              <div style="font-size:.8rem;color:var(--text-muted)">Roadmap for SDE prep · 45 min</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Activity Feed + Chart -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+
+      <!-- Activity Timeline -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-stream" style="color:var(--gold);margin-right:.5rem"></i>Recent Activity</h3>
+        </div>
+        <div style="padding:.25rem 0">
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background:rgba(0,200,150,.12);color:var(--success)"><i class="fas fa-check"></i></div>
+            <div>
+              <div style="font-size:.875rem;font-weight:600;color:var(--text-head)">Mentee Placed!</div>
+              <div style="font-size:.8rem;color:var(--text-muted);margin-top:.15rem">Karan Verma accepted offer at Razorpay · ₹24 LPA</div>
+              <div style="font-size:.75rem;color:var(--text-muted);margin-top:.25rem">2 days ago</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background:rgba(245,166,35,.12);color:var(--gold)"><i class="fas fa-briefcase"></i></div>
+            <div>
+              <div style="font-size:.875rem;font-weight:600;color:var(--text-head)">Job Post Published</div>
+              <div style="font-size:.8rem;color:var(--text-muted);margin-top:.15rem">SDE Intern – Summer 2025 at Google · 83 views</div>
+              <div style="font-size:.75rem;color:var(--text-muted);margin-top:.25rem">5 days ago</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background:rgba(99,102,241,.1);color:var(--cyan)"><i class="fas fa-video"></i></div>
+            <div>
+              <div style="font-size:.875rem;font-weight:600;color:var(--text-head)">Session Completed</div>
+              <div style="font-size:.8rem;color:var(--text-muted);margin-top:.15rem">1-on-1 with Priya Nair on DSA patterns</div>
+              <div style="font-size:.75rem;color:var(--text-muted);margin-top:.25rem">1 week ago</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background:rgba(123,104,238,.12);color:#7B68EE"><i class="fas fa-star"></i></div>
+            <div>
+              <div style="font-size:.875rem;font-weight:600;color:var(--text-head)">New Review</div>
+              <div style="font-size:.8rem;color:var(--text-muted);margin-top:.15rem">"Riya is an amazing mentor!" — 5 stars from Rohan Das</div>
+              <div style="font-size:.75rem;color:var(--text-muted);margin-top:.25rem">2 weeks ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sessions Chart -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-chart-area" style="color:var(--cyan);margin-right:.5rem"></i>Mentoring Sessions — Last 6 Months</h3>
+        </div>
+        <canvas id="sessionsChart" height="200"></canvas>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<!-- Post Update Modal -->
+<div class="modal-overlay" id="postModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+      <h3 style="font-family:Sora,sans-serif;font-size:1.1rem;color:var(--text-head)">Share an Update</h3>
+      <button onclick="document.getElementById('postModal').classList.remove('open')" style="background:none;border:none;color:var(--text-muted);font-size:1.2rem;cursor:pointer"><i class="fas fa-times"></i></button>
+    </div>
+    <div style="display:flex;align-items:flex-start;gap:.875rem;margin-bottom:1rem">
+      <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#6366F1,#4F46E5);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--navy);flex-shrink:0">RS</div>
+      <textarea class="form-input" style="flex:1;resize:none;min-height:100px" placeholder="Share tips, opportunities, or experiences with students..."></textarea>
+    </div>
+    <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">
+      <button class="btn btn-outline btn-sm"><i class="fas fa-image"></i> Photo</button>
+      <button class="btn btn-outline btn-sm"><i class="fas fa-link"></i> Link</button>
+      <button class="btn btn-outline btn-sm"><i class="fas fa-tag"></i> Tag Students</button>
+      <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="document.getElementById('postModal').classList.remove('open')"><i class="fas fa-paper-plane"></i> Post Update</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+  /* Notification Panel */
+  const bell = document.getElementById('notifBell');
+  const panel = document.getElementById('notifPanel');
+  bell.addEventListener('click', e => { e.stopPropagation(); panel.classList.toggle('open'); });
+  document.addEventListener('click', () => panel.classList.remove('open'));
+
+  /* Sidebar toggle */
+  document.getElementById('sidebarToggle').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  /* Accept mentee */
+  function acceptMentee(btn) {
+    const card = btn.closest('.mentee-card');
+    card.style.borderColor = 'var(--success)';
+    card.style.background = 'rgba(0,200,150,.04)';
+    btn.innerHTML = '<i class="fas fa-check-circle"></i> Accepted';
+    btn.style.background = 'var(--success)';
+    btn.disabled = true;
+    card.querySelector('.btn-outline').style.display = 'none';
+  }
+
+  /* Counter animation */
+  document.querySelectorAll('.counter').forEach(el => {
+    const target = +el.dataset.target;
+    let current = 0;
+    const step = Math.ceil(target / 30);
+    const interval = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = current;
+      if (current >= target) clearInterval(interval);
+    }, 50);
+  });
+
+  /* Sessions Chart */
+  const ctx = document.getElementById('sessionsChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
+      datasets: [{
+        label: 'Sessions',
+        data: [3, 5, 4, 7, 6, 9],
+        backgroundColor: 'rgba(99,102,241,.25)',
+        borderColor: 'rgba(99,102,241,1)',
+        borderWidth: 2,
+        borderRadius: 6
+      }, {
+        label: 'Mentees Added',
+        data: [1, 2, 1, 3, 2, 3],
+        backgroundColor: 'rgba(245,166,35,.25)',
+        borderColor: 'rgba(245,166,35,1)',
+        borderWidth: 2,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color: '#A0AEC0', font: { size: 11 } } } },
+      scales: {
+        x: { ticks: { color: '#718096' }, grid: { color: 'rgba(0,0,0,0.03)' } },
+        y: { ticks: { color: '#718096', stepSize: 2 }, grid: { color: 'rgba(0,0,0,0.03)' } }
+      }
+    }
+  });
+</script>
+</body>
+</html>

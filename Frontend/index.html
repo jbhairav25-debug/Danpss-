@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DANPSS – Digital Alumni Networking & Placement Support System</title>
+  <meta name="description" content="Connect students with alumni, discover opportunities, and accelerate your career with AI-powered mentorship and placement support." />
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+  <style>
+    /* ── page-specific extras ── */
+    .hero-visual-inner { position: relative; min-height: 400px; }
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 2000;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open .modal-box { transform: scale(1); opacity: 1; }
+    .modal-box {
+      background: var(--navy-mid); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 2.5rem;
+      max-width: 500px; width: 90%;
+      transform: scale(0.95); opacity: 0;
+      transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    .modal-title { font-size: 1.375rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .modal-desc { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem; }
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .role-option {
+      background: rgba(0,0,0,0.03); border: 2px solid var(--border);
+      border-radius: var(--radius); padding: 1.5rem 1.25rem; text-align: center;
+      cursor: pointer; transition: var(--transition);
+    }
+    .role-option:hover, .role-option.selected {
+      border-color: var(--gold); background: rgba(245,166,35,0.08);
+    }
+    .role-option i { font-size: 2rem; color: var(--gold); margin-bottom: 0.75rem; display: block; }
+    .role-option span { font-size: 0.9rem; font-weight: 700; color: var(--white); }
+    .role-option small { display: block; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; }
+    .testimonial-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+    .testimonial-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1.75rem;
+      backdrop-filter: blur(10px);
+    }
+    .t-quote { font-size: 0.9375rem; color: var(--text-body); line-height: 1.75; margin-bottom: 1.25rem; }
+    .t-quote::before { content: '"'; font-size: 2rem; color: var(--gold); line-height: 0; vertical-align: -0.4rem; }
+    .t-author { display: flex; align-items: center; gap: 0.75rem; }
+    .t-avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; flex-shrink: 0; }
+    .t-name { font-size: 0.9rem; font-weight: 700; color: var(--white); }
+    .t-info { font-size: 0.75rem; color: var(--text-muted); }
+    .stars { color: var(--gold); font-size: 0.75rem; margin-bottom: 0.75rem; }
+    @media(max-width:768px){ .testimonial-grid { grid-template-columns: 1fr; } .role-grid { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+
+<!-- ──────────────── NAVBAR ──────────────── -->
+<nav class="navbar">
+  <a href="index.html" class="navbar-brand">
+    <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+    DAN<span class="brand-accent">PSS</span>
+  </a>
+
+  <ul class="navbar-nav">
+    <li><a href="#features" class="nav-link">Features</a></li>
+    <li><a href="#about" class="nav-link">About</a></li>
+    <li><a href="#stakeholders" class="nav-link">For Whom</a></li>
+    <li><a href="#how-it-works" class="nav-link">How It Works</a></li>
+    <li><a href="#testimonials" class="nav-link">Stories</a></li>
+  </ul>
+
+  <div class="navbar-actions">
+    <a href="pages/login.html" class="btn-nav-login">Log In</a>
+    <button class="btn-nav-signup" data-modal="signupModal">Get Started</button>
+    <button class="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ──────────────── HERO ──────────────── -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-overlay"></div>
+
+  <div class="hero-content container">
+    <!-- Left: Text -->
+    <div class="hero-left">
+      <div class="hero-badge">
+        <i class="fas fa-sparkles" style="font-size:0.7rem"></i>
+        AI-Powered Alumni Network &amp; Placement System
+      </div>
+
+      <h1 class="hero-title">
+        Bridge the Gap Between<br>
+        <span class="accent">Alumni &amp; Students</span>
+      </h1>
+
+      <p class="hero-desc">
+        DANPSS connects students with verified alumni mentors, surfaces personalized job &amp; internship opportunities, and empowers placement officers with real-time analytics — all in one intelligent platform.
+      </p>
+
+      <div class="hero-actions">
+        <a href="pages/register-student.html" class="btn btn-primary btn-lg">
+          <i class="fas fa-rocket"></i> Start as Student
+        </a>
+        <a href="pages/register-alumni.html" class="btn btn-outline btn-lg">
+          <i class="fas fa-users"></i> Join as Alumni
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-num"><span data-count="1200">0</span><span>+</span></div>
+          <div class="hero-stat-label">Alumni Network</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num"><span data-count="850">0</span><span>+</span></div>
+          <div class="hero-stat-label">Students Placed</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num"><span data-count="320">0</span><span>+</span></div>
+          <div class="hero-stat-label">Partner Companies</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Visual Cards -->
+    <div class="hero-visual">
+      <div class="hero-card-stack">
+        <!-- Main card -->
+        <div class="hcard hcard-main">
+          <div class="hcard-label"><i class="fas fa-bolt" style="margin-right:4px"></i>AI Mentor Match</div>
+          <div class="alumni-list">
+            <div class="alumni-item">
+              <div class="alumni-avatar" style="background:linear-gradient(135deg,#F5A623,#FFB84D);color:#F8F9FC;">RS</div>
+              <div>
+                <div class="alumni-name">Riya Sharma</div>
+                <div class="alumni-company">SDE @ Google · 5 yrs exp</div>
+              </div>
+              <div class="alumni-badge"><span class="match-badge">95% Match</span></div>
+            </div>
+            <div class="alumni-item">
+              <div class="alumni-avatar" style="background:linear-gradient(135deg,#6366F1,#0099BB);color:#F8F9FC;">AK</div>
+              <div>
+                <div class="alumni-name">Arjun Kumar</div>
+                <div class="alumni-company">Product Lead @ Flipkart</div>
+              </div>
+              <div class="alumni-badge"><span class="match-badge">91% Match</span></div>
+            </div>
+            <div class="alumni-item">
+              <div class="alumni-avatar" style="background:linear-gradient(135deg,#00C896,#00A87A);color:#F8F9FC;">PM</div>
+              <div>
+                <div class="alumni-name">Priya Mehta</div>
+                <div class="alumni-company">Data Scientist @ Microsoft</div>
+              </div>
+              <div class="alumni-badge"><span class="match-badge">88% Match</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating card 1: Job Alert -->
+        <div class="hcard hcard-float-1" style="--rot:3deg">
+          <div class="hcard-label" style="font-size:0.65rem"><i class="fas fa-briefcase" style="margin-right:4px"></i>New Job Alert</div>
+          <div style="font-size:0.825rem;font-weight:700;color:var(--white);margin-bottom:0.2rem">Frontend Engineer</div>
+          <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:0.5rem">Infosys · Hyderabad · ₹8-12 LPA</div>
+          <span class="badge badge-success" style="font-size:0.6rem">Apply Now</span>
+        </div>
+
+        <!-- Floating card 2: Activity -->
+        <div class="hcard hcard-float-2" style="--rot:-2deg">
+          <div class="hcard-label" style="font-size:0.65rem"><i class="fas fa-check-circle" style="margin-right:4px"></i>Placement</div>
+          <div style="font-size:0.75rem;color:var(--text-body)">
+            <strong style="color:var(--white)">Kavya R.</strong> placed at<br>
+            <span style="color:var(--gold);font-weight:700">TCS Digital</span> · ₹7.5 LPA
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── PROBLEM STATEMENT ──────────────── -->
+<section class="section bg-alt" id="about">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Problem We Solve</div>
+      <h2 class="section-title">Why DANPSS <span class="accent">Exists</span></h2>
+      <p class="section-desc">Every year, thousands of students graduate without the network, mentorship, or placement support they deserve. We're fixing that.</p>
+    </div>
+
+    <div class="problems-grid">
+      <div class="problem-card">
+        <div class="problem-icon" style="background:rgba(255,77,109,0.12);color:#FF4D6D;">
+          <i class="fas fa-unlink"></i>
+        </div>
+        <div class="problem-title">Alumni-Student Disconnect</div>
+        <p class="problem-desc">Graduating students lose touch with their institution's alumni network, missing out on referrals, mentorship, and insider industry knowledge that could accelerate careers.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon" style="background:rgba(245,166,35,0.12);color:#F5A623;">
+          <i class="fas fa-user-slash"></i>
+        </div>
+        <div class="problem-title">Lack of Quality Mentorship</div>
+        <p class="problem-desc">Most students never receive structured mentorship. Ad-hoc guidance is scattered, inconsistent, and unavailable at critical career decision points.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon" style="background:rgba(99,102,241,0.1);color:#6366F1;">
+          <i class="fas fa-database"></i>
+        </div>
+        <div class="problem-title">Fragmented Placement Data</div>
+        <p class="problem-desc">Placement officers manage student data, job openings, and company visits through disparate spreadsheets with no unified system for tracking outcomes.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon" style="background:rgba(0,200,150,0.1);color:#00C896;">
+          <i class="fas fa-search-minus"></i>
+        </div>
+        <div class="problem-title">Blind Job Search</div>
+        <p class="problem-desc">Students apply to hundreds of irrelevant jobs without targeted guidance, wasting time and missing companies that actively hire from their institution.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon" style="background:rgba(123,104,238,0.12);color:#7B68EE;">
+          <i class="fas fa-chart-bar"></i>
+        </div>
+        <div class="problem-title">Zero Placement Analytics</div>
+        <p class="problem-desc">Institutions cannot track placement trends, identify bottlenecks, or measure the impact of their placement efforts without real-time reporting tools.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon" style="background:rgba(255,123,84,0.12);color:#FF7B54;">
+          <i class="fas fa-globe-asia"></i>
+        </div>
+        <div class="problem-title">Geographic & Network Barriers</div>
+        <p class="problem-desc">Students from tier-2/3 institutions face compounded disadvantages with limited access to premium job boards, recruiters, and professional networks.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── FEATURES ──────────────── -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Platform Features</div>
+      <h2 class="section-title">Everything You Need to <span class="accent">Succeed</span></h2>
+      <p class="section-desc">A comprehensive ecosystem designed to connect, guide, and accelerate every stakeholder's journey.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-robot"></i></div>
+        <div class="feature-title">AI-Powered Matching</div>
+        <p class="feature-desc">Our recommendation engine analyzes skill profiles, academic background, and career goals to connect students with the most relevant alumni mentors and job opportunities.</p>
+        <a href="#" class="feature-link">Learn more <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-briefcase"></i></div>
+        <div class="feature-title">Jobs & Internship Portal</div>
+        <p class="feature-desc">Alumni can post exclusive job and internship openings directly to students. Placement officers can manage applications, shortlists, and placement drives — all in one place.</p>
+        <a href="pages/jobs.html" class="feature-link">Browse Jobs <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+        <div class="feature-title">Structured Mentorship</div>
+        <p class="feature-desc">Schedule 1:1 sessions, track mentorship progress, set goals, and maintain session logs. Alumni mentors get recognition and leaderboard points for contributions.</p>
+        <a href="#" class="feature-link">Find Mentors <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+        <div class="feature-title">Placement Analytics</div>
+        <p class="feature-desc">Real-time dashboards for placement officers with placement rate trends, salary distributions, company visit tracking, and cohort-level insights.</p>
+        <a href="pages/dashboard-officer.html" class="feature-link">View Dashboard <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-user-circle"></i></div>
+        <div class="feature-title">Smart Profiles</div>
+        <p class="feature-desc">Rich student and alumni profiles with skill tags, project portfolios, certifications, work experience, and academic achievements — importable from LinkedIn.</p>
+        <a href="#" class="feature-link">Create Profile <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-bell"></i></div>
+        <div class="feature-title">Smart Notifications</div>
+        <p class="feature-desc">Students receive intelligent alerts for deadline-approaching applications, new mentor matches, upcoming placement drives, and personalized job recommendations.</p>
+        <a href="#" class="feature-link">Learn more <i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── STAKEHOLDERS ──────────────── -->
+<section class="section-alt" id="stakeholders">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Who Benefits</div>
+      <h2 class="section-title">Built for <span class="accent">Every Stakeholder</span></h2>
+      <p class="section-desc">DANPSS serves four core stakeholder groups with purpose-built dashboards and workflows.</p>
+    </div>
+
+    <div class="stakeholders-grid">
+      <div class="stakeholder-card">
+        <div class="stakeholder-avatar"><i class="fas fa-user-graduate"></i></div>
+        <div class="stakeholder-title">Students</div>
+        <p class="stakeholder-desc">Final and pre-final year students seeking guidance, internships, and full-time placements through alumni networks.</p>
+        <div class="stakeholder-tags">
+          <span class="tag tag-gold">Job Search</span>
+          <span class="tag tag-gold">Mentorship</span>
+          <span class="tag tag-gold">Internships</span>
+          <span class="tag tag-gold">Resume Review</span>
+        </div>
+        <div style="margin-top:1.5rem">
+          <a href="pages/register-student.html" class="btn btn-outline-gold btn-sm w-full" style="justify-content:center">
+            <i class="fas fa-arrow-right"></i> Student Portal
+          </a>
+        </div>
+      </div>
+
+      <div class="stakeholder-card">
+        <div class="stakeholder-avatar" style="background:rgba(99,102,241,0.1);border-color:rgba(99,102,241,0.2);">
+          <i class="fas fa-user-tie" style="color:var(--cyan)"></i>
+        </div>
+        <div class="stakeholder-title">Alumni</div>
+        <p class="stakeholder-desc">Working professionals who want to give back, post jobs from their companies, and mentor the next generation.</p>
+        <div class="stakeholder-tags">
+          <span class="tag tag-cyan">Post Jobs</span>
+          <span class="tag tag-cyan">Mentor</span>
+          <span class="tag tag-cyan">Refer Candidates</span>
+          <span class="tag tag-cyan">Network</span>
+        </div>
+        <div style="margin-top:1.5rem">
+          <a href="pages/register-alumni.html" class="btn btn-sm w-full" style="justify-content:center;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);color:var(--cyan);">
+            <i class="fas fa-arrow-right"></i> Alumni Portal
+          </a>
+        </div>
+      </div>
+
+      <div class="stakeholder-card">
+        <div class="stakeholder-avatar" style="background:rgba(0,200,150,0.1);border-color:rgba(0,200,150,0.2);">
+          <i class="fas fa-clipboard-list" style="color:var(--success)"></i>
+        </div>
+        <div class="stakeholder-title">Placement Officers</div>
+        <p class="stakeholder-desc">College placement cell staff who manage recruitment drives, track placements, and coordinate with companies.</p>
+        <div class="stakeholder-tags">
+          <span class="tag tag-green">Analytics</span>
+          <span class="tag tag-green">Reports</span>
+          <span class="tag tag-green">Drive Mgmt</span>
+          <span class="tag tag-green">Company Visits</span>
+        </div>
+        <div style="margin-top:1.5rem">
+          <a href="pages/dashboard-officer.html" class="btn btn-sm w-full" style="justify-content:center;background:rgba(0,200,150,0.1);border:1px solid rgba(0,200,150,0.2);color:var(--success);">
+            <i class="fas fa-arrow-right"></i> Officer Dashboard
+          </a>
+        </div>
+      </div>
+
+      <div class="stakeholder-card">
+        <div class="stakeholder-avatar" style="background:rgba(123,104,238,0.1);border-color:rgba(123,104,238,0.2);">
+          <i class="fas fa-shield-alt" style="color:#7B68EE"></i>
+        </div>
+        <div class="stakeholder-title">Administrator</div>
+        <p class="stakeholder-desc">System admins who manage user accounts, verify alumni, moderate content, and configure platform settings.</p>
+        <div class="stakeholder-tags">
+          <span class="tag" style="background:rgba(123,104,238,0.1);border-color:rgba(123,104,238,0.2);color:#7B68EE;">User Mgmt</span>
+          <span class="tag" style="background:rgba(123,104,238,0.1);border-color:rgba(123,104,238,0.2);color:#7B68EE;">Verification</span>
+          <span class="tag" style="background:rgba(123,104,238,0.1);border-color:rgba(123,104,238,0.2);color:#7B68EE;">Settings</span>
+        </div>
+        <div style="margin-top:1.5rem">
+          <a href="#" class="btn btn-sm w-full" style="justify-content:center;background:rgba(123,104,238,0.1);border:1px solid rgba(123,104,238,0.2);color:#7B68EE;">
+            <i class="fas fa-arrow-right"></i> Admin Panel
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── HOW IT WORKS ──────────────── -->
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Process</div>
+      <h2 class="section-title">How DANPSS <span class="accent">Works</span></h2>
+      <p class="section-desc">From registration to placement — a streamlined 4-step journey.</p>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3 class="step-title">Create Your Profile</h3>
+        <p class="step-desc">Students and alumni register with academic background, skills, work experience, and career interests. Alumni are verified by admin.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3 class="step-title">Get Matched</h3>
+        <p class="step-desc">Our AI engine analyzes profiles and suggests the best-fit mentors, peer connections, and job/internship opportunities tailored to your goals.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3 class="step-title">Connect & Apply</h3>
+        <p class="step-desc">Request mentorship sessions, apply to curated jobs posted by alumni, and participate in placement drives organized by your placement officer.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <h3 class="step-title">Land Your Dream Role</h3>
+        <p class="step-desc">Track your application status, receive offer letter confirmations, and contribute back to the community as a future alumni mentor.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── STATS STRIP ──────────────── -->
+<section class="section-sm bg-alt">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:rgba(245,166,35,0.12);color:var(--gold)"><i class="fas fa-users"></i></div>
+          <span class="stat-trend trend-up"><i class="fas fa-arrow-up"></i>+24%</span>
+        </div>
+        <div class="stat-value"><span data-count="1200">0</span>+</div>
+        <div class="stat-label">Registered Alumni</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:rgba(99,102,241,0.1);color:var(--cyan)"><i class="fas fa-user-graduate"></i></div>
+          <span class="stat-trend trend-up"><i class="fas fa-arrow-up"></i>+18%</span>
+        </div>
+        <div class="stat-value"><span data-count="4800">0</span>+</div>
+        <div class="stat-label">Active Students</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:rgba(0,200,150,0.1);color:var(--success)"><i class="fas fa-trophy"></i></div>
+          <span class="stat-trend trend-up"><i class="fas fa-arrow-up"></i>+31%</span>
+        </div>
+        <div class="stat-value"><span data-count="850">0</span></div>
+        <div class="stat-label">Placements This Year</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:rgba(123,104,238,0.12);color:#7B68EE"><i class="fas fa-building"></i></div>
+          <span class="stat-trend trend-up"><i class="fas fa-arrow-up"></i>+12%</span>
+        </div>
+        <div class="stat-value"><span data-count="320">0</span>+</div>
+        <div class="stat-label">Partner Companies</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── TESTIMONIALS ──────────────── -->
+<section class="section" id="testimonials">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Success Stories</div>
+      <h2 class="section-title">Real Impact, <span class="accent">Real People</span></h2>
+      <p class="section-desc">Hear from the students and alumni whose careers were transformed by DANPSS.</p>
+    </div>
+
+    <div class="testimonial-grid">
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p class="t-quote">DANPSS connected me with a senior engineer at Google who reviewed my resume and referred me. I got placed within 3 weeks. This platform is a game-changer.</p>
+        <div class="t-author">
+          <div class="t-avatar" style="background:linear-gradient(135deg,#F5A623,#FFB84D);color:#F8F9FC;">KP</div>
+          <div>
+            <div class="t-name">Kartik Patel</div>
+            <div class="t-info">CS Graduate · Now at Google</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p class="t-quote">As an alumna, giving back was always on my mind. DANPSS made it structured and effortless. I've now mentored 14 juniors and helped 6 get jobs in my company.</p>
+        <div class="t-author">
+          <div class="t-avatar" style="background:linear-gradient(135deg,#6366F1,#0099BB);color:#F8F9FC;">SR</div>
+          <div>
+            <div class="t-name">Shruti Rao</div>
+            <div class="t-info">Product Manager · Swiggy</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p class="t-quote">The analytics dashboard alone has saved our placement team 15+ hours per week. We now have real-time visibility into placements, and our placement rate jumped 22%.</p>
+        <div class="t-author">
+          <div class="t-avatar" style="background:linear-gradient(135deg,#00C896,#00A87A);color:#F8F9FC;">MG</div>
+          <div>
+            <div class="t-name">Mohan Gupta</div>
+            <div class="t-info">Placement Officer · JNTUH</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── CTA ──────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="cta-section">
+      <div class="section-tag">Join Today</div>
+      <h2 class="cta-title">Ready to Transform Your Career Journey?</h2>
+      <p class="cta-desc">Join over 6,000 students and alumni already on DANPSS. It's free for students, and takes less than 2 minutes to set up.</p>
+      <div class="cta-actions">
+        <button class="btn btn-primary btn-lg" data-modal="signupModal">
+          <i class="fas fa-rocket"></i> Create Free Account
+        </button>
+        <a href="pages/dashboard-student.html" class="btn btn-outline btn-lg">
+          <i class="fas fa-eye"></i> View Demo Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── FOOTER ──────────────── -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="navbar-brand">
+          <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+          DAN<span class="brand-accent">PSS</span>
+        </a>
+        <p>Digital Alumni Networking & Placement Support System — bridging the gap between academia and industry, one connection at a time.</p>
+        <div class="footer-social">
+          <a href="#" class="social-btn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="#" class="social-btn"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="social-btn"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="social-btn"><i class="fab fa-github"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <ul class="footer-links">
+          <li><a href="#">Features</a></li>
+          <li><a href="pages/jobs.html">Job Board</a></li>
+          <li><a href="#">Mentorship</a></li>
+          <li><a href="pages/dashboard-officer.html">Analytics</a></li>
+          <li><a href="#">Alumni Directory</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>For Students</h4>
+        <ul class="footer-links">
+          <li><a href="pages/register-student.html">Register</a></li>
+          <li><a href="#">Find Mentors</a></li>
+          <li><a href="pages/jobs.html">Browse Jobs</a></li>
+          <li><a href="#">Resume Builder</a></li>
+          <li><a href="#">Interview Prep</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>For Alumni</h4>
+        <ul class="footer-links">
+          <li><a href="pages/register-alumni.html">Join Network</a></li>
+          <li><a href="pages/post-job.html">Post a Job</a></li>
+          <li><a href="#">Become Mentor</a></li>
+          <li><a href="#">Alumni Stories</a></li>
+          <li><a href="#">Contact Support</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2024 DANPSS. All rights reserved.</span>
+      <div class="flex gap-4" style="gap:1.5rem">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Cookie Policy</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ──────────────── SIGNUP MODAL ──────────────── -->
+<div class="modal-overlay" id="signupModal">
+  <div class="modal-box">
+    <div class="modal-title">Join DANPSS</div>
+    <p class="modal-desc">Choose your role to get started with the right onboarding experience.</p>
+
+    <div class="role-grid" id="roleGrid">
+      <div class="role-option" data-role="student" onclick="selectRole(this,'pages/register-student.html')">
+        <i class="fas fa-user-graduate"></i>
+        <span>Student</span>
+        <small>Find jobs & mentors</small>
+      </div>
+      <div class="role-option" data-role="alumni" onclick="selectRole(this,'pages/register-alumni.html')">
+        <i class="fas fa-user-tie"></i>
+        <span>Alumni</span>
+        <small>Mentor & post jobs</small>
+      </div>
+      <div class="role-option" data-role="officer" onclick="selectRole(this,'pages/login.html')">
+        <i class="fas fa-clipboard-list"></i>
+        <span>Placement Officer</span>
+        <small>Manage placements</small>
+      </div>
+      <div class="role-option" data-role="admin" onclick="selectRole(this,'pages/login.html')">
+        <i class="fas fa-shield-alt"></i>
+        <span>Administrator</span>
+        <small>Manage system</small>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:1rem;margin-top:1.75rem">
+      <button onclick="closeModal('signupModal')" class="btn btn-outline w-full" style="justify-content:center">Cancel</button>
+      <a href="#" id="proceedBtn" class="btn btn-primary w-full" style="justify-content:center;pointer-events:none;opacity:0.5">
+        Continue <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+    <p style="text-align:center;margin-top:1rem;font-size:0.8125rem;color:var(--text-muted)">
+      Already have an account? <a href="pages/login.html" style="color:var(--gold)">Sign in</a>
+    </p>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+  function selectRole(el, href) {
+    document.querySelectorAll('.role-option').forEach(r => r.classList.remove('selected'));
+    el.classList.add('selected');
+    const btn = document.getElementById('proceedBtn');
+    btn.href = href; btn.style.pointerEvents = 'auto'; btn.style.opacity = '1';
+  }
+</script>
+</body>
+</html>

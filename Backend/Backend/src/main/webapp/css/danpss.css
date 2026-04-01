@@ -1,0 +1,107 @@
+/* ================================================================
+   DANPSS – Custom Stylesheet
+   Supplements Bootstrap 5
+   ================================================================ */
+
+/* ── Typography ── */
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: #f4f6fb;
+    color: #212529;
+}
+
+/* ── Navbar ── */
+.navbar-brand { font-size: 1.25rem; letter-spacing: -0.3px; }
+
+/* ── Sidebar (if used) ── */
+.sidebar-wrapper { min-height: calc(100vh - 68px); }
+
+/* ── Avatar sizes ── */
+.user-avatar-xs {
+    width: 28px; height: 28px; font-size: 0.7rem;
+    flex-shrink: 0;
+}
+.user-avatar-sm {
+    width: 36px; height: 36px; font-size: 0.875rem;
+    flex-shrink: 0;
+}
+.user-avatar-md {
+    width: 48px; height: 48px; font-size: 1rem;
+    flex-shrink: 0;
+}
+.user-avatar-lg {
+    width: 64px; height: 64px; font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+/* ── Company Logo sizes ── */
+.company-logo-xs  { width: 28px; height: 28px; font-size: 0.7rem; }
+.company-logo-sm  { width: 40px; height: 40px; font-size: 0.875rem; }
+.company-logo-md  { width: 52px; height: 52px; font-size: 1rem; }
+.company-logo-lg  { width: 72px; height: 72px; font-size: 1.5rem; }
+
+/* ── KPI Icon ── */
+.kpi-icon { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
+
+/* ── Cards ── */
+.card { border-radius: 16px !important; }
+.card-header { border-radius: 16px 16px 0 0 !important; }
+
+/* ── Job Cards hover ── */
+.job-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+}
+.job-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12) !important;
+}
+
+/* ── Hover background for list rows ── */
+.hover-bg:hover { background-color: #f8f9fa; }
+
+/* ── Table ── */
+.table th { font-size: 0.8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.table td { vertical-align: middle; font-size: 0.875rem; }
+
+/* ── Badges ── */
+.badge { font-weight: 500; letter-spacing: 0.02em; }
+
+/* ── Progress bars ── */
+.progress { border-radius: 50px; }
+.progress-bar { border-radius: 50px; }
+
+/* ── Form controls ── */
+.form-control:focus, .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13,110,253,0.15);
+}
+
+/* ── Alerts ── */
+.alert { border-radius: 12px; }
+
+/* ── Modal ── */
+.modal-content { border-radius: 16px; }
+
+/* ── Buttons ── */
+.btn { border-radius: 8px; font-weight: 500; }
+.btn-lg { border-radius: 10px; }
+
+/* ── Responsive adjustments ── */
+@media (max-width: 576px) {
+    .container-fluid { padding-left: 1rem; padding-right: 1rem; }
+    h4 { font-size: 1.25rem; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── Print ── */
+@media print {
+    .navbar, .btn, .alert-dismissible .btn-close { display: none !important; }
+    .card { box-shadow: none !important; border: 1px solid #dee2e6 !important; }
+}
+
+/* ── Custom scroll ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #c1c8d0; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #0d6efd; }

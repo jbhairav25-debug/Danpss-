@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Placement Officer Dashboard – DANPSS</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    .filter-bar { display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;margin-bottom:1.5rem; }
+    .export-btn { display:inline-flex;align-items:center;gap:.4rem;padding:.45rem 1rem;border-radius:8px;font-size:.8125rem;font-weight:600;border:1.5px solid var(--border);color:var(--text-muted);transition:var(--transition); }
+    .export-btn:hover { border-color:var(--gold);color:var(--gold); }
+    .company-stat { display:flex;align-items:center;gap:.875rem;padding:.875rem 0;border-bottom:1px solid rgba(0,0,0,0.03); }
+    .company-rank { font-family:'Sora',sans-serif;font-size:1.125rem;font-weight:800;color:var(--text-muted);min-width:24px; }
+    .company-logo-sm { width:36px;height:36px;border-radius:8px;background:rgba(0,0,0,0.05);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0; }
+    .company-name { font-size:.875rem;font-weight:700;color:var(--white); }
+    .company-count { font-size:.75rem;color:var(--text-muted); }
+    .comp-bar { flex:1;height:6px;background:rgba(0,0,0,0.05);border-radius:3px;overflow:hidden;margin:0 .75rem; }
+    .comp-fill { height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--gold-light)); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div style="display:flex;align-items:center;gap:1rem">
+    <button class="hamburger" id="sidebarToggle"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="navbar-brand">
+      <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+      DAN<span class="brand-accent">PSS</span>
+    </a>
+  </div>
+  <div style="display:flex;align-items:center;gap:.5rem">
+    <span style="background:rgba(0,200,150,.1);border:1px solid rgba(0,200,150,.2);color:var(--success);font-size:.75rem;font-weight:700;padding:.3rem .75rem;border-radius:50px"><i class="fas fa-circle" style="font-size:.5rem;margin-right:.35rem"></i>Live Dashboard</span>
+    <span style="font-size:.875rem;color:var(--text-muted)">Batch 2024–25</span>
+  </div>
+  <div class="navbar-actions">
+    <button class="export-btn"><i class="fas fa-download"></i> Export Report</button>
+    <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#00C896,#00A87A);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.875rem;color:#F8F9FC">MG</div>
+  </div>
+</nav>
+
+<div class="dashboard-wrapper">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user">
+        <div class="user-avatar" style="background:linear-gradient(135deg,#00C896,#00A87A)">MG</div>
+        <div>
+          <div class="user-name">Mohan Gupta</div>
+          <div class="user-role" style="background:rgba(0,200,150,.1);color:var(--success)">Placement Officer</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Overview</div>
+      <a href="dashboard-officer.html" class="sidebar-link active"><i class="fas fa-chart-bar"></i> Analytics Dashboard</a>
+      <a href="#" class="sidebar-link"><i class="fas fa-trophy"></i> Placement Reports</a>
+      <a href="#" class="sidebar-link"><i class="fas fa-building"></i> Company Visits <span class="sidebar-badge">4</span></a>
+
+      <div class="sidebar-section">Management</div>
+      <a href="#" class="sidebar-link"><i class="fas fa-users"></i> Students <span class="sidebar-badge">248</span></a>
+      <a href="#" class="sidebar-link"><i class="fas fa-user-tie"></i> Alumni Network</a>
+      <a href="jobs.html" class="sidebar-link"><i class="fas fa-briefcase"></i> Job Postings</a>
+      <a href="#" class="sidebar-link"><i class="fas fa-calendar-alt"></i> Placement Drives</a>
+      <a href="#" class="sidebar-link"><i class="fas fa-file-alt"></i> Applications</a>
+
+      <div class="sidebar-section">Tools</div>
+      <a href="#" class="sidebar-link"><i class="fas fa-envelope"></i> Bulk Notifications</a>
+      <a href="#" class="sidebar-link"><i class="fas fa-shield-alt"></i> Alumni Verification <span class="sidebar-badge">7</span></a>
+      <a href="#" class="sidebar-link"><i class="fas fa-cog"></i> Settings</a>
+      <a href="login.html" class="sidebar-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dashboard-main">
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Placement Analytics</h1>
+        <p class="page-subtitle">JNTUH College of Engineering · Batch 2024–25 · <span style="color:var(--success)">Real-time data</span></p>
+      </div>
+      <div style="display:flex;gap:.75rem">
+        <select class="form-control" style="width:auto;padding:.45rem .875rem;font-size:.875rem">
+          <option>Batch 2024–25</option><option>Batch 2023–24</option><option>Batch 2022–23</option>
+        </select>
+        <select class="form-control" style="width:auto;padding:.45rem .875rem;font-size:.875rem">
+          <option>All Departments</option><option>CSE</option><option>IT</option><option>ECE</option><option>EEE</option><option>MECH</option>
+        </select>
+        <button class="btn btn-primary btn-sm"><i class="fas fa-file-export"></i> Export CSV</button>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:rgba(245,166,35,.12);color:var(--gold)"><i class="fas fa-user-graduate"></i></div>
+          <span class="stat-trend trend-up"><i class="fas fa-arrow-up"></i>+22%</span>
+        </div>
+        <div class="stat-value" data-count="248">0</div>
+        <div class="stat-label">Total Eligible Students</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:rgba(0,200,150,.1);color:var(--success)"><i class="fas fa-trophy"></i></div>
+          <span class="stat-trend trend-up"><i class="fas fa-arrow-up"></i>+31%</span>
+        </div>
+        <div class="stat-value" data-count="186">0</div>
+        <div class="stat-label">Students Placed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:rgba(99,102,241,.1);color:var(--cyan)"><i class="fas fa-building"></i></div>
+          <span class="stat-trend trend-up"><i class="fas fa-arrow-up"></i>+8</span>
+        </div>
+        <div class="stat-value" data-count="42">0</div>
+        <div class="stat-label">Companies Visited</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:rgba(123,104,238,.12);color:#7B68EE"><i class="fas fa-rupee-sign"></i></div>
+          <span class="stat-trend trend-up"><i class="fas fa-arrow-up"></i>+15%</span>
+        </div>
+        <div class="stat-value">9.4 <span style="font-size:1rem">LPA</span></div>
+        <div class="stat-label">Avg. Package (CTC)</div>
+      </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="grid-21 mb-8">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Placement Trend — 2024</span>
+          <div style="display:flex;gap:.5rem">
+            <span class="badge badge-warning">Students Placed</span>
+            <span class="badge badge-info">Applications</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="height:260px">
+            <canvas id="placementTrendChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Industry Distribution</span>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="height:260px">
+            <canvas id="industryChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="grid-2 mb-8">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Monthly Applications Volume</span>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="height:240px">
+            <canvas id="applicationsChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Package Range Distribution</span>
+        </div>
+        <div class="card-body">
+          <div class="chart-container" style="height:240px">
+            <canvas id="packageChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Department-wise Placement Rates -->
+    <div class="grid-2 mb-8">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Department Placement Rates</span>
+          <span style="font-size:.8rem;color:var(--text-muted)">% of eligible students</span>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;flex-direction:column;gap:1.125rem">
+            <div class="progress-bar-wrap">
+              <div class="progress-label">CSE</div>
+              <div class="progress-track"><div class="progress-fill" data-width="92%" style="background:linear-gradient(90deg,var(--gold),var(--gold-light))"></div></div>
+              <div class="progress-value">92%</div>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-label">IT</div>
+              <div class="progress-track"><div class="progress-fill" data-width="87%" style="background:linear-gradient(90deg,var(--cyan),#0099BB)"></div></div>
+              <div class="progress-value">87%</div>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-label">ECE</div>
+              <div class="progress-track"><div class="progress-fill" data-width="78%" style="background:linear-gradient(90deg,var(--success),#00A87A)"></div></div>
+              <div class="progress-value">78%</div>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-label">EEE</div>
+              <div class="progress-track"><div class="progress-fill" data-width="64%" style="background:linear-gradient(90deg,#7B68EE,#5B4ACE)"></div></div>
+              <div class="progress-value">64%</div>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-label">MECH</div>
+              <div class="progress-track"><div class="progress-fill" data-width="48%" style="background:linear-gradient(90deg,var(--danger),#CC3355)"></div></div>
+              <div class="progress-value">48%</div>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-label">CIVIL</div>
+              <div class="progress-track"><div class="progress-fill" data-width="38%" style="background:rgba(0,0,0,0.2)"></div></div>
+              <div class="progress-value">38%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Companies -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Top Recruiting Companies</span>
+          <a href="#" style="font-size:.8rem;color:var(--gold)">Full list</a>
+        </div>
+        <div class="card-body" style="padding:0.5rem 1.5rem">
+          <div class="company-stat">
+            <div class="company-rank">1</div>
+            <div class="company-logo-sm"><i class="fas fa-cloud" style="color:var(--cyan)"></i></div>
+            <div style="flex:1"><div class="company-name">Infosys</div><div class="company-count">38 offers</div></div>
+            <div class="comp-bar"><div class="comp-fill" style="width:100%"></div></div>
+            <span style="font-size:.8rem;font-weight:700;color:var(--white);min-width:40px;text-align:right">38</span>
+          </div>
+          <div class="company-stat">
+            <div class="company-rank">2</div>
+            <div class="company-logo-sm"><i class="fas fa-code" style="color:var(--gold)"></i></div>
+            <div style="flex:1"><div class="company-name">TCS Digital</div><div class="company-count">32 offers</div></div>
+            <div class="comp-bar"><div class="comp-fill" style="width:84%"></div></div>
+            <span style="font-size:.8rem;font-weight:700;color:var(--white);min-width:40px;text-align:right">32</span>
+          </div>
+          <div class="company-stat">
+            <div class="company-rank">3</div>
+            <div class="company-logo-sm"><i class="fas fa-microchip" style="color:var(--success)"></i></div>
+            <div style="flex:1"><div class="company-name">Wipro</div><div class="company-count">28 offers</div></div>
+            <div class="comp-bar"><div class="comp-fill" style="width:74%"></div></div>
+            <span style="font-size:.8rem;font-weight:700;color:var(--white);min-width:40px;text-align:right">28</span>
+          </div>
+          <div class="company-stat">
+            <div class="company-rank">4</div>
+            <div class="company-logo-sm"><i class="fas fa-chart-line" style="color:#7B68EE"></i></div>
+            <div style="flex:1"><div class="company-name">Accenture</div><div class="company-count">22 offers</div></div>
+            <div class="comp-bar"><div class="comp-fill" style="width:58%"></div></div>
+            <span style="font-size:.8rem;font-weight:700;color:var(--white);min-width:40px;text-align:right">22</span>
+          </div>
+          <div class="company-stat">
+            <div class="company-rank">5</div>
+            <div class="company-logo-sm"><i class="fas fa-brain" style="color:var(--gold)"></i></div>
+            <div style="flex:1"><div class="company-name">Cognizant</div><div class="company-count">19 offers</div></div>
+            <div class="comp-bar"><div class="comp-fill" style="width:50%"></div></div>
+            <span style="font-size:.8rem;font-weight:700;color:var(--white);min-width:40px;text-align:right">19</span>
+          </div>
+          <div class="company-stat" style="border:none">
+            <div class="company-rank">6</div>
+            <div class="company-logo-sm"><i class="fas fa-rocket" style="color:var(--cyan)"></i></div>
+            <div style="flex:1"><div class="company-name">HCL Technologies</div><div class="company-count">15 offers</div></div>
+            <div class="comp-bar"><div class="comp-fill" style="width:39%"></div></div>
+            <span style="font-size:.8rem;font-weight:700;color:var(--white);min-width:40px;text-align:right">15</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Placement Table -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Placement Records</span>
+        <div style="display:flex;gap:.75rem;align-items:center">
+          <div class="search-box" style="min-width:200px">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="tableSearch" class="form-control" placeholder="Search students..." style="font-size:.8125rem;padding:.45rem .875rem .45rem 2.5rem" />
+          </div>
+          <select class="form-control" style="width:auto;padding:.45rem .875rem;font-size:.8125rem">
+            <option>All Status</option><option>Placed</option><option>Unplaced</option><option>Offer Pending</option>
+          </select>
+          <select class="form-control" style="width:auto;padding:.45rem .875rem;font-size:.8125rem">
+            <option>All Dept</option><option>CSE</option><option>IT</option><option>ECE</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table searchable-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Student</th>
+              <th>Department</th>
+              <th>Company</th>
+              <th>Role</th>
+              <th>Package</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-muted text-sm">001</td>
+              <td><div class="td-name"><div class="td-avatar" style="background:rgba(245,166,35,.15);color:var(--gold)">KP</div><div><div class="td-name-text">Kartik Patel</div><div class="td-name-sub">Roll: 21B81A0512</div></div></div></td>
+              <td class="text-sm">CSE</td>
+              <td class="text-sm" style="color:var(--white);font-weight:600">Infosys</td>
+              <td class="text-sm text-muted">Systems Engineer</td>
+              <td class="text-sm" style="color:var(--gold);font-weight:700">₹4.75 LPA</td>
+              <td><span class="badge badge-success">Placed</span></td>
+              <td><a href="#" class="btn btn-sm btn-outline" style="font-size:.7rem;padding:.3rem .6rem"><i class="fas fa-eye"></i></a></td>
+            </tr>
+            <tr>
+              <td class="text-muted text-sm">002</td>
+              <td><div class="td-name"><div class="td-avatar" style="background:rgba(99,102,241,.12);color:var(--cyan)">SR</div><div><div class="td-name-text">Sneha Rao</div><div class="td-name-sub">Roll: 21B81A0534</div></div></div></td>
+              <td class="text-sm">IT</td>
+              <td class="text-sm" style="color:var(--white);font-weight:600">Wipro Digital</td>
+              <td class="text-sm text-muted">Project Engineer</td>
+              <td class="text-sm" style="color:var(--gold);font-weight:700">₹6.5 LPA</td>
+              <td><span class="badge badge-success">Placed</span></td>
+              <td><a href="#" class="btn btn-sm btn-outline" style="font-size:.7rem;padding:.3rem .6rem"><i class="fas fa-eye"></i></a></td>
+            </tr>
+            <tr>
+              <td class="text-muted text-sm">003</td>
+              <td><div class="td-name"><div class="td-avatar" style="background:rgba(0,200,150,.12);color:var(--success)">RK</div><div><div class="td-name-text">Rahul Khanna</div><div class="td-name-sub">Roll: 21B81A0547</div></div></div></td>
+              <td class="text-sm">CSE</td>
+              <td class="text-sm" style="color:var(--white);font-weight:600">TCS Digital</td>
+              <td class="text-sm text-muted">Digital Analyst</td>
+              <td class="text-sm" style="color:var(--gold);font-weight:700">₹7.0 LPA</td>
+              <td><span class="badge badge-success">Placed</span></td>
+              <td><a href="#" class="btn btn-sm btn-outline" style="font-size:.7rem;padding:.3rem .6rem"><i class="fas fa-eye"></i></a></td>
+            </tr>
+            <tr>
+              <td class="text-muted text-sm">004</td>
+              <td><div class="td-name"><div class="td-avatar" style="background:rgba(255,77,109,.12);color:var(--danger)">AM</div><div><div class="td-name-text">Ayesha Mohammed</div><div class="td-name-sub">Roll: 21B81A0558</div></div></div></td>
+              <td class="text-sm">ECE</td>
+              <td class="text-sm text-muted">—</td>
+              <td class="text-sm text-muted">Preparing</td>
+              <td class="text-sm text-muted">—</td>
+              <td><span class="badge badge-danger">Unplaced</span></td>
+              <td><a href="#" class="btn btn-sm btn-outline" style="font-size:.7rem;padding:.3rem .6rem"><i class="fas fa-eye"></i></a></td>
+            </tr>
+            <tr>
+              <td class="text-muted text-sm">005</td>
+              <td><div class="td-name"><div class="td-avatar" style="background:rgba(123,104,238,.12);color:#7B68EE">VP</div><div><div class="td-name-text">Vivek Prasad</div><div class="td-name-sub">Roll: 21B81A0563</div></div></div></td>
+              <td class="text-sm">CSE</td>
+              <td class="text-sm" style="color:var(--white);font-weight:600">Accenture</td>
+              <td class="text-sm text-muted">ASE</td>
+              <td class="text-sm" style="color:var(--gold);font-weight:700">₹4.5 LPA</td>
+              <td><span class="badge badge-warning">Offer Pending</span></td>
+              <td><a href="#" class="btn btn-sm btn-outline" style="font-size:.7rem;padding:.3rem .6rem"><i class="fas fa-eye"></i></a></td>
+            </tr>
+            <tr>
+              <td class="text-muted text-sm">006</td>
+              <td><div class="td-name"><div class="td-avatar" style="background:rgba(245,166,35,.15);color:var(--gold)">KV</div><div><div class="td-name-text">Kavya Varma</div><div class="td-name-sub">Roll: 21B81A0571</div></div></div></td>
+              <td class="text-sm">IT</td>
+              <td class="text-sm" style="color:var(--white);font-weight:600">HCL Technologies</td>
+              <td class="text-sm text-muted">Tech Engineer</td>
+              <td class="text-sm" style="color:var(--gold);font-weight:700">₹3.8 LPA</td>
+              <td><span class="badge badge-success">Placed</span></td>
+              <td><a href="#" class="btn btn-sm btn-outline" style="font-size:.7rem;padding:.3rem .6rem"><i class="fas fa-eye"></i></a></td>
+            </tr>
+            <tr>
+              <td class="text-muted text-sm">007</td>
+              <td><div class="td-name"><div class="td-avatar" style="background:rgba(99,102,241,.12);color:var(--cyan)">NG</div><div><div class="td-name-text">Nikhil Gupta</div><div class="td-name-sub">Roll: 21B81A0579</div></div></div></td>
+              <td class="text-sm">CSE</td>
+              <td class="text-sm" style="color:var(--white);font-weight:600">Flipkart</td>
+              <td class="text-sm text-muted">SDE-1</td>
+              <td class="text-sm" style="color:var(--gold);font-weight:700">₹18.0 LPA</td>
+              <td><span class="badge badge-success">Placed</span></td>
+              <td><a href="#" class="btn btn-sm btn-outline" style="font-size:.7rem;padding:.3rem .6rem"><i class="fas fa-eye"></i></a></td>
+            </tr>
+            <tr>
+              <td class="text-muted text-sm">008</td>
+              <td><div class="td-name"><div class="td-avatar" style="background:rgba(0,200,150,.12);color:var(--success)">PS</div><div><div class="td-name-text">Pooja Sharma</div><div class="td-name-sub">Roll: 21B81A0588</div></div></div></td>
+              <td class="text-sm">EEE</td>
+              <td class="text-sm text-muted">—</td>
+              <td class="text-sm text-muted">GATE Prep</td>
+              <td class="text-sm text-muted">—</td>
+              <td><span class="badge badge-muted">Not Interested</span></td>
+              <td><a href="#" class="btn btn-sm btn-outline" style="font-size:.7rem;padding:.3rem .6rem"><i class="fas fa-eye"></i></a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer" style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:.8125rem;color:var(--text-muted)">Showing 8 of 248 students</span>
+        <div style="display:flex;gap:.5rem">
+          <button class="btn btn-sm btn-outline"><i class="fas fa-chevron-left"></i></button>
+          <button class="btn btn-sm btn-primary" style="padding:.45rem .875rem">1</button>
+          <button class="btn btn-sm btn-outline">2</button>
+          <button class="btn btn-sm btn-outline">3</button>
+          <button class="btn btn-sm btn-outline"><i class="fas fa-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="../js/main.js"></script>
+</body>
+</html>

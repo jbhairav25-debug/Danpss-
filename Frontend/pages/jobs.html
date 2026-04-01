@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browse Jobs & Internships – DANPSS</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Jobs Layout ── */
+    .jobs-wrapper{display:grid;grid-template-columns:280px 1fr;gap:1.5rem;padding:1.5rem;max-width:1280px;margin:0 auto}
+    /* ── Filter Panel ── */
+    .filter-panel{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;height:fit-content;position:sticky;top:76px}
+    .filter-title{font-family:Sora,sans-serif;font-weight:700;color:var(--text-head);font-size:.9rem;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center}
+    .filter-section{margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border)}
+    .filter-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+    .filter-label{font-size:.8rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.625rem}
+    .filter-check{display:flex;align-items:center;gap:.5rem;margin-bottom:.4rem;cursor:pointer}
+    .filter-check input{accent-color:var(--gold);width:15px;height:15px}
+    .filter-check span{font-size:.85rem;color:var(--text-body)}
+    .filter-check .count{margin-left:auto;font-size:.75rem;color:var(--text-muted);background:rgba(0,0,0,0.04);padding:.1rem .4rem;border-radius:4px}
+    /* ── Job Card ── */
+    .job-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.375rem;transition:border-color .2s,transform .2s,box-shadow .2s;cursor:pointer;position:relative}
+    .job-card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+    .job-card.featured{border-color:rgba(245,166,35,.35)}
+    .job-header{display:flex;align-items:flex-start;gap:1rem;margin-bottom:.875rem}
+    .company-logo{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;flex-shrink:0}
+    .job-meta-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem}
+    .job-meta-chip{display:inline-flex;align-items:center;gap:.35rem;background:rgba(0,0,0,0.03);border:1px solid var(--border);border-radius:6px;padding:.25rem .6rem;font-size:.78rem;color:var(--text-muted)}
+    .match-bar-wrap{margin-top:.625rem;margin-bottom:.75rem}
+    .match-label{display:flex;justify-content:space-between;font-size:.78rem;color:var(--text-muted);margin-bottom:.3rem}
+    .match-track{height:6px;background:rgba(0,0,0,0.05);border-radius:3px}
+    .match-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--gold-light))}
+    .job-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.875rem}
+    .jtag{display:inline-block;background:rgba(99,102,241,.06);border:1px solid rgba(99,102,241,.15);color:var(--cyan);padding:.2rem .55rem;border-radius:5px;font-size:.75rem}
+    .job-footer{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+    .featured-badge{position:absolute;top:.875rem;right:.875rem;background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.25);color:var(--gold);font-size:.72rem;padding:.2rem .55rem;border-radius:5px;font-weight:600}
+    /* ── Tabs ── */
+    .type-tabs{display:flex;gap:.5rem;margin-bottom:1.25rem;background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:.35rem}
+    .type-tab{flex:1;padding:.5rem 1rem;border-radius:7px;font-size:.875rem;font-weight:500;color:var(--text-muted);cursor:pointer;border:none;background:none;text-align:center;transition:all .2s}
+    .type-tab.active{background:var(--gold);color:var(--navy);font-weight:700}
+    /* ── Top Bar ── */
+    .results-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem}
+    /* ── Save Button ── */
+    .save-btn{width:34px;height:34px;border-radius:8px;background:rgba(0,0,0,0.04);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-muted);cursor:pointer;transition:all .2s;flex-shrink:0}
+    .save-btn:hover,.save-btn.saved{color:var(--gold);border-color:rgba(245,166,35,.35);background:rgba(245,166,35,.08)}
+    /* ── Pagination ── */
+    .pagination{display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+    .page-btn{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:none;color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.875rem;transition:all .2s}
+    .page-btn:hover,.page-btn.active{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:700}
+    /* ── Search bar ── */
+    .search-wrap{position:relative;flex:1;max-width:480px}
+    .search-wrap i{position:absolute;left:.875rem;top:50%;transform:translateY(-50%);color:var(--text-muted)}
+    .search-wrap input{width:100%;background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:.625rem .875rem .625rem 2.5rem;color:var(--text-head);font-size:.9rem}
+    .search-wrap input:focus{outline:none;border-color:var(--gold)}
+    @media(max-width:900px){.jobs-wrapper{grid-template-columns:1fr}.filter-panel{display:none}}
+    @media(max-width:600px){.job-header{flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="../index.html" class="navbar-brand">
+    <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+    DAN<span class="brand-accent">PSS</span>
+  </a>
+  <div class="navbar-actions">
+    <a href="dashboard-student.html" class="btn btn-outline btn-sm"><i class="fas fa-home"></i> Dashboard</a>
+    <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-light));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.875rem;color:var(--navy)">KP</div>
+  </div>
+</nav>
+
+<!-- Page Header Strip -->
+<div style="background:var(--navy-mid);border-bottom:1px solid var(--border);padding:1.5rem 2rem">
+  <div style="max-width:1280px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:var(--text-muted);margin-bottom:.625rem">
+      <a href="../index.html" style="color:var(--text-muted);text-decoration:none">Home</a>
+      <i class="fas fa-chevron-right" style="font-size:.65rem"></i>
+      <span style="color:var(--gold)">Browse Jobs</span>
+    </div>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+      <div>
+        <h1 style="font-family:Sora,sans-serif;font-size:1.625rem;font-weight:800;color:var(--text-head);margin-bottom:.35rem">Jobs & Internships</h1>
+        <p style="color:var(--text-muted);font-size:.9rem">AI-matched opportunities from alumni & verified companies</p>
+      </div>
+      <div style="display:flex;gap:.75rem;align-items:center">
+        <div class="search-wrap" style="max-width:340px">
+          <i class="fas fa-search"></i>
+          <input type="text" id="jobSearch" placeholder="Search role, company, skill..." oninput="filterJobs()">
+        </div>
+        <select class="form-input" style="width:auto;padding:.6rem .875rem;font-size:.875rem" onchange="sortJobs(this.value)">
+          <option>Best Match</option>
+          <option>Newest First</option>
+          <option>Highest Package</option>
+          <option>Deadline Soon</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="jobs-wrapper">
+  <!-- FILTER SIDEBAR -->
+  <div class="filter-panel">
+    <div class="filter-title">
+      Filters
+      <button onclick="resetFilters()" style="font-size:.75rem;color:var(--gold);background:none;border:none;cursor:pointer;font-family:inherit">Reset All</button>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Type</div>
+      <label class="filter-check"><input type="checkbox" checked onchange="filterJobs()"><span>Full-time</span><span class="count">24</span></label>
+      <label class="filter-check"><input type="checkbox" checked onchange="filterJobs()"><span>Internship</span><span class="count">18</span></label>
+      <label class="filter-check"><input type="checkbox" onchange="filterJobs()"><span>Part-time</span><span class="count">7</span></label>
+      <label class="filter-check"><input type="checkbox" onchange="filterJobs()"><span>Freelance</span><span class="count">3</span></label>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Work Mode</div>
+      <label class="filter-check"><input type="checkbox" checked onchange="filterJobs()"><span>Remote</span><span class="count">19</span></label>
+      <label class="filter-check"><input type="checkbox" checked onchange="filterJobs()"><span>On-site</span><span class="count">21</span></label>
+      <label class="filter-check"><input type="checkbox" onchange="filterJobs()"><span>Hybrid</span><span class="count">11</span></label>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Domain</div>
+      <label class="filter-check"><input type="checkbox" checked onchange="filterJobs()"><span>Software Dev</span><span class="count">18</span></label>
+      <label class="filter-check"><input type="checkbox" onchange="filterJobs()"><span>Data Science</span><span class="count">9</span></label>
+      <label class="filter-check"><input type="checkbox" onchange="filterJobs()"><span>Product / UX</span><span class="count">6</span></label>
+      <label class="filter-check"><input type="checkbox" onchange="filterJobs()"><span>DevOps / Cloud</span><span class="count">7</span></label>
+      <label class="filter-check"><input type="checkbox" onchange="filterJobs()"><span>Machine Learning</span><span class="count">5</span></label>
+      <label class="filter-check"><input type="checkbox" onchange="filterJobs()"><span>Cybersecurity</span><span class="count">4</span></label>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Stipend / Package</div>
+      <label class="filter-check"><input type="radio" name="pkg" onchange="filterJobs()"><span>Any</span></label>
+      <label class="filter-check"><input type="radio" name="pkg" onchange="filterJobs()"><span>₹20k+ / month</span></label>
+      <label class="filter-check"><input type="radio" name="pkg" onchange="filterJobs()"><span>₹5–10 LPA</span></label>
+      <label class="filter-check"><input type="radio" name="pkg" onchange="filterJobs()"><span>₹10–20 LPA</span></label>
+      <label class="filter-check"><input type="radio" name="pkg" onchange="filterJobs()"><span>₹20+ LPA</span></label>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Location</div>
+      <label class="filter-check"><input type="checkbox" checked onchange="filterJobs()"><span>Bengaluru</span><span class="count">14</span></label>
+      <label class="filter-check"><input type="checkbox" onchange="filterJobs()"><span>Hyderabad</span><span class="count">9</span></label>
+      <label class="filter-check"><input type="checkbox" onchange="filterJobs()"><span>Mumbai</span><span class="count">7</span></label>
+      <label class="filter-check"><input type="checkbox" onchange="filterJobs()"><span>Pune</span><span class="count">6</span></label>
+      <label class="filter-check"><input type="checkbox" checked onchange="filterJobs()"><span>Remote</span><span class="count">19</span></label>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Alumni Posted</div>
+      <label class="filter-check"><input type="checkbox" id="alumniOnly" onchange="filterJobs()"><span>Alumni referrals only</span></label>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;margin-top:.25rem" onclick="filterJobs()"><i class="fas fa-filter"></i> Apply Filters</button>
+  </div>
+
+  <!-- JOB LISTINGS -->
+  <div>
+    <!-- Type Tabs -->
+    <div class="type-tabs">
+      <button class="type-tab active" onclick="switchTab(this,'all')"><i class="fas fa-th-large"></i> All (42)</button>
+      <button class="type-tab" onclick="switchTab(this,'job')"><i class="fas fa-briefcase"></i> Jobs (24)</button>
+      <button class="type-tab" onclick="switchTab(this,'intern')"><i class="fas fa-user-graduate"></i> Internships (18)</button>
+      <button class="type-tab" onclick="switchTab(this,'alumni')"><i class="fas fa-star"></i> Alumni Posted (11)</button>
+    </div>
+
+    <!-- Results Bar -->
+    <div class="results-bar">
+      <div style="font-size:.875rem;color:var(--text-muted)">Showing <strong style="color:var(--text-head)">42</strong> results for <strong style="color:var(--gold)">Computer Science</strong> · <span style="color:var(--cyan)">12 AI-matched</span></div>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <span style="font-size:.8rem;color:var(--text-muted)">View:</span>
+        <button onclick="setView('grid')" id="viewGrid" style="background:rgba(0,0,0,0.05);border:1px solid var(--border);border-radius:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--gold)"><i class="fas fa-th-large"></i></button>
+        <button onclick="setView('list')" id="viewList" style="background:none;border:1px solid var(--border);border-radius:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-muted)"><i class="fas fa-list"></i></button>
+      </div>
+    </div>
+
+    <!-- Job Cards Grid -->
+    <div id="jobGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1rem">
+
+      <!-- Card 1 – Featured + AI Match -->
+      <div class="job-card featured" data-type="job" data-domain="Software Dev" data-company="google">
+        <div class="featured-badge"><i class="fas fa-bolt"></i> Alumni Posted</div>
+        <div class="job-header">
+          <div class="company-logo" style="background:rgba(0,0,0,0.05);font-size:.75rem;color:var(--text-head);flex-direction:column;gap:.1rem">
+            <i class="fab fa-google" style="font-size:1.25rem;color:#4285F4"></i>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:.975rem;color:var(--text-head)">Software Engineer II</div>
+            <div style="font-size:.825rem;color:var(--text-muted);margin-top:.15rem">Google · Bengaluru</div>
+            <div style="font-size:.8rem;color:var(--gold);margin-top:.15rem;font-weight:600">₹28–35 LPA</div>
+          </div>
+          <button class="save-btn" onclick="toggleSave(this)" title="Save Job"><i class="fas fa-bookmark"></i></button>
+        </div>
+        <div class="job-meta-row">
+          <span class="job-meta-chip"><i class="fas fa-briefcase"></i> Full-time</span>
+          <span class="job-meta-chip"><i class="fas fa-building"></i> On-site</span>
+          <span class="job-meta-chip"><i class="fas fa-clock"></i> 3–5 yrs exp</span>
+          <span class="job-meta-chip"><i class="fas fa-hourglass-half" style="color:var(--error)"></i> 8 days left</span>
+        </div>
+        <div class="match-bar-wrap">
+          <div class="match-label"><span>AI Profile Match</span><span style="color:var(--gold);font-weight:600">92%</span></div>
+          <div class="match-track"><div class="match-fill" style="width:92%"></div></div>
+        </div>
+        <div class="job-tags">
+          <span class="jtag">Python</span><span class="jtag">Go</span><span class="jtag">Distributed Systems</span><span class="jtag">GCP</span>
+        </div>
+        <p style="font-size:.8rem;color:var(--text-muted);line-height:1.5;margin-bottom:.875rem">Build highly scalable backend systems that power Google's flagship products. Work with world-class engineers on distributed infrastructure at global scale.</p>
+        <div class="job-footer">
+          <div style="display:flex;align-items:center;gap:.5rem">
+            <div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#6366F1,#4F46E5);display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:var(--navy)">RS</div>
+            <span style="font-size:.75rem;color:var(--text-muted)">Posted by <strong style="color:var(--cyan)">Riya Sharma</strong> (Alumni)</span>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="applyJob(this)"><i class="fas fa-paper-plane"></i> Apply Now</button>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="job-card" data-type="intern" data-domain="Software Dev" data-company="microsoft">
+        <div class="job-header">
+          <div class="company-logo" style="background:rgba(0,0,0,0.04)">
+            <i class="fab fa-microsoft" style="font-size:1.5rem;color:#00a4ef"></i>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:.975rem;color:var(--text-head)">SDE Intern – Summer 2025</div>
+            <div style="font-size:.825rem;color:var(--text-muted);margin-top:.15rem">Microsoft · Hyderabad</div>
+            <div style="font-size:.8rem;color:var(--gold);margin-top:.15rem;font-weight:600">₹80,000/month</div>
+          </div>
+          <button class="save-btn saved" onclick="toggleSave(this)"><i class="fas fa-bookmark"></i></button>
+        </div>
+        <div class="job-meta-row">
+          <span class="job-meta-chip"><i class="fas fa-user-graduate"></i> Internship</span>
+          <span class="job-meta-chip"><i class="fas fa-calendar"></i> 2 Months</span>
+          <span class="job-meta-chip"><i class="fas fa-clock" style="color:var(--gold)"></i> 14 days left</span>
+        </div>
+        <div class="match-bar-wrap">
+          <div class="match-label"><span>AI Profile Match</span><span style="color:var(--gold);font-weight:600">87%</span></div>
+          <div class="match-track"><div class="match-fill" style="width:87%"></div></div>
+        </div>
+        <div class="job-tags">
+          <span class="jtag">C#</span><span class="jtag">.NET</span><span class="jtag">Azure</span><span class="jtag">REST APIs</span>
+        </div>
+        <p style="font-size:.8rem;color:var(--text-muted);line-height:1.5;margin-bottom:.875rem">Join Microsoft's Azure team for a high-impact summer internship. Work on real features shipped to millions of users. Full-time offer for top performers.</p>
+        <div class="job-footer">
+          <span style="font-size:.75rem;color:var(--text-muted)"><i class="fas fa-users" style="color:var(--success)"></i> 83 applicants</span>
+          <button class="btn btn-primary btn-sm" onclick="applyJob(this)"><i class="fas fa-paper-plane"></i> Apply Now</button>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="job-card" data-type="job" data-domain="Data Science" data-company="razorpay">
+        <div class="job-header">
+          <div class="company-logo" style="background:rgba(99,102,241,.08);font-weight:900;font-size:1rem;color:var(--cyan)">Rz</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:.975rem;color:var(--text-head)">Data Scientist – Payments</div>
+            <div style="font-size:.825rem;color:var(--text-muted);margin-top:.15rem">Razorpay · Bengaluru</div>
+            <div style="font-size:.8rem;color:var(--gold);margin-top:.15rem;font-weight:600">₹18–24 LPA</div>
+          </div>
+          <button class="save-btn" onclick="toggleSave(this)"><i class="fas fa-bookmark"></i></button>
+        </div>
+        <div class="job-meta-row">
+          <span class="job-meta-chip"><i class="fas fa-briefcase"></i> Full-time</span>
+          <span class="job-meta-chip"><i class="fas fa-home"></i> Hybrid</span>
+          <span class="job-meta-chip"><i class="fas fa-clock"></i> 20 days left</span>
+        </div>
+        <div class="match-bar-wrap">
+          <div class="match-label"><span>AI Profile Match</span><span style="color:var(--gold);font-weight:600">74%</span></div>
+          <div class="match-track"><div class="match-fill" style="width:74%"></div></div>
+        </div>
+        <div class="job-tags">
+          <span class="jtag">Python</span><span class="jtag">SQL</span><span class="jtag">ML</span><span class="jtag">Spark</span>
+        </div>
+        <p style="font-size:.8rem;color:var(--text-muted);line-height:1.5;margin-bottom:.875rem">Analyze payment fraud patterns and build ML models that protect millions of transactions daily. Strong Python and SQL skills required.</p>
+        <div class="job-footer">
+          <span style="font-size:.75rem;color:var(--text-muted)"><i class="fas fa-users" style="color:var(--text-muted)"></i> 31 applicants</span>
+          <button class="btn btn-primary btn-sm" onclick="applyJob(this)"><i class="fas fa-paper-plane"></i> Apply Now</button>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="job-card featured" data-type="intern" data-domain="Machine Learning" data-company="amazon">
+        <div class="featured-badge"><i class="fas fa-bolt"></i> Alumni Posted</div>
+        <div class="job-header">
+          <div class="company-logo" style="background:rgba(0,0,0,0.04)">
+            <i class="fab fa-amazon" style="font-size:1.5rem;color:#ff9900"></i>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:.975rem;color:var(--text-head)">ML Research Intern</div>
+            <div style="font-size:.825rem;color:var(--text-muted);margin-top:.15rem">Amazon · Remote</div>
+            <div style="font-size:.8rem;color:var(--gold);margin-top:.15rem;font-weight:600">₹1,20,000/month</div>
+          </div>
+          <button class="save-btn" onclick="toggleSave(this)"><i class="fas fa-bookmark"></i></button>
+        </div>
+        <div class="job-meta-row">
+          <span class="job-meta-chip"><i class="fas fa-user-graduate"></i> Internship</span>
+          <span class="job-meta-chip"><i class="fas fa-home"></i> Remote</span>
+          <span class="job-meta-chip"><i class="fas fa-clock" style="color:var(--error)"></i> 5 days left</span>
+        </div>
+        <div class="match-bar-wrap">
+          <div class="match-label"><span>AI Profile Match</span><span style="color:var(--gold);font-weight:600">81%</span></div>
+          <div class="match-track"><div class="match-fill" style="width:81%"></div></div>
+        </div>
+        <div class="job-tags">
+          <span class="jtag">PyTorch</span><span class="jtag">NLP</span><span class="jtag">Research</span><span class="jtag">Python</span>
+        </div>
+        <p style="font-size:.8rem;color:var(--text-muted);line-height:1.5;margin-bottom:.875rem">Work alongside senior researchers on cutting-edge NLP models powering Alexa. Contribute to publishable research and real product features.</p>
+        <div class="job-footer">
+          <div style="display:flex;align-items:center;gap:.5rem">
+            <div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-light));display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:var(--navy)">VK</div>
+            <span style="font-size:.75rem;color:var(--text-muted)">Posted by <strong style="color:var(--cyan)">Vikram K.</strong> (Alumni)</span>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="applyJob(this)"><i class="fas fa-paper-plane"></i> Apply Now</button>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="job-card" data-type="job" data-domain="DevOps / Cloud" data-company="flipkart">
+        <div class="job-header">
+          <div class="company-logo" style="background:rgba(245,166,35,.08);font-weight:900;font-size:.9rem;color:var(--gold)">Fk</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:.975rem;color:var(--text-head)">DevOps Engineer</div>
+            <div style="font-size:.825rem;color:var(--text-muted);margin-top:.15rem">Flipkart · Bengaluru</div>
+            <div style="font-size:.8rem;color:var(--gold);margin-top:.15rem;font-weight:600">₹15–22 LPA</div>
+          </div>
+          <button class="save-btn" onclick="toggleSave(this)"><i class="fas fa-bookmark"></i></button>
+        </div>
+        <div class="job-meta-row">
+          <span class="job-meta-chip"><i class="fas fa-briefcase"></i> Full-time</span>
+          <span class="job-meta-chip"><i class="fas fa-building"></i> On-site</span>
+          <span class="job-meta-chip"><i class="fas fa-clock"></i> 25 days left</span>
+        </div>
+        <div class="match-bar-wrap">
+          <div class="match-label"><span>AI Profile Match</span><span style="color:var(--gold);font-weight:600">68%</span></div>
+          <div class="match-track"><div class="match-fill" style="width:68%"></div></div>
+        </div>
+        <div class="job-tags">
+          <span class="jtag">Kubernetes</span><span class="jtag">Docker</span><span class="jtag">Terraform</span><span class="jtag">CI/CD</span>
+        </div>
+        <p style="font-size:.8rem;color:var(--text-muted);line-height:1.5;margin-bottom:.875rem">Manage infrastructure for India's largest e-commerce platform. Automate deployments and ensure 99.9% uptime during high-traffic events like Big Billion Day.</p>
+        <div class="job-footer">
+          <span style="font-size:.75rem;color:var(--text-muted)"><i class="fas fa-users"></i> 47 applicants</span>
+          <button class="btn btn-primary btn-sm" onclick="applyJob(this)"><i class="fas fa-paper-plane"></i> Apply Now</button>
+        </div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="job-card" data-type="intern" data-domain="Product / UX" data-company="zomato">
+        <div class="job-header">
+          <div class="company-logo" style="background:rgba(255,80,80,.1);font-weight:900;font-size:.9rem;color:#FF5050">Zo</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:.975rem;color:var(--text-head)">Product Design Intern</div>
+            <div style="font-size:.825rem;color:var(--text-muted);margin-top:.15rem">Zomato · Remote</div>
+            <div style="font-size:.8rem;color:var(--gold);margin-top:.15rem;font-weight:600">₹40,000/month</div>
+          </div>
+          <button class="save-btn" onclick="toggleSave(this)"><i class="fas fa-bookmark"></i></button>
+        </div>
+        <div class="job-meta-row">
+          <span class="job-meta-chip"><i class="fas fa-user-graduate"></i> Internship</span>
+          <span class="job-meta-chip"><i class="fas fa-home"></i> Remote</span>
+          <span class="job-meta-chip"><i class="fas fa-calendar"></i> 3 Months</span>
+        </div>
+        <div class="match-bar-wrap">
+          <div class="match-label"><span>AI Profile Match</span><span style="color:var(--gold);font-weight:600">61%</span></div>
+          <div class="match-track"><div class="match-fill" style="width:61%"></div></div>
+        </div>
+        <div class="job-tags">
+          <span class="jtag">Figma</span><span class="jtag">UX Research</span><span class="jtag">Prototyping</span>
+        </div>
+        <p style="font-size:.8rem;color:var(--text-muted);line-height:1.5;margin-bottom:.875rem">Design delightful user experiences for Zomato's app used by 50M+ Indians. Work directly with product leads and ship features every sprint.</p>
+        <div class="job-footer">
+          <span style="font-size:.75rem;color:var(--text-muted)"><i class="fas fa-users"></i> 22 applicants</span>
+          <button class="btn btn-primary btn-sm" onclick="applyJob(this)"><i class="fas fa-paper-plane"></i> Apply Now</button>
+        </div>
+      </div>
+
+    </div><!-- end grid -->
+
+    <!-- Pagination -->
+    <div class="pagination">
+      <button class="page-btn"><i class="fas fa-chevron-left"></i></button>
+      <button class="page-btn active">1</button>
+      <button class="page-btn" onclick="this.classList.add('active');document.querySelectorAll('.page-btn:not(:first-child):not(:last-child)').forEach(b=>b!==this&&b.classList.remove('active'))">2</button>
+      <button class="page-btn" onclick="this.classList.add('active');document.querySelectorAll('.page-btn:not(:first-child):not(:last-child)').forEach(b=>b!==this&&b.classList.remove('active'))">3</button>
+      <button class="page-btn" onclick="this.classList.add('active');document.querySelectorAll('.page-btn:not(:first-child):not(:last-child)').forEach(b=>b!==this&&b.classList.remove('active'))">4</button>
+      <span style="color:var(--text-muted);padding:0 .25rem">…</span>
+      <button class="page-btn">7</button>
+      <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- Apply Confirmation Toast -->
+<div id="applyToast" style="position:fixed;bottom:2rem;right:2rem;background:var(--success);color:#111827;padding:.875rem 1.25rem;border-radius:10px;font-weight:600;font-size:.875rem;display:none;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.3);align-items:center;gap:.625rem">
+  <i class="fas fa-check-circle"></i> <span id="toastMsg">Application submitted!</span>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+  /* ── Tab switching ── */
+  function switchTab(btn, type) {
+    document.querySelectorAll('.type-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    filterByType(type);
+  }
+
+  function filterByType(type) {
+    document.querySelectorAll('.job-card').forEach(card => {
+      if (type === 'all') { card.style.display = ''; return; }
+      if (type === 'alumni') { card.style.display = card.classList.contains('featured') ? '' : 'none'; return; }
+      card.style.display = card.dataset.type === type ? '' : 'none';
+    });
+  }
+
+  /* ── Search filter ── */
+  function filterJobs() {
+    const q = document.getElementById('jobSearch').value.toLowerCase();
+    document.querySelectorAll('.job-card').forEach(card => {
+      const text = card.textContent.toLowerCase();
+      card.style.display = text.includes(q) ? '' : 'none';
+    });
+  }
+
+  /* ── Reset ── */
+  function resetFilters() {
+    document.getElementById('jobSearch').value = '';
+    document.querySelectorAll('.job-card').forEach(c => c.style.display = '');
+    document.querySelectorAll('input[type=checkbox]').forEach(c => c.checked = false);
+  }
+
+  /* ── Save toggle ── */
+  function toggleSave(btn) {
+    btn.classList.toggle('saved');
+    btn.title = btn.classList.contains('saved') ? 'Saved!' : 'Save Job';
+  }
+
+  /* ── Apply ── */
+  function applyJob(btn) {
+    btn.innerHTML = '<i class="fas fa-check"></i> Applied';
+    btn.style.background = 'var(--success)';
+    btn.disabled = true;
+    const toast = document.getElementById('applyToast');
+    toast.style.display = 'flex';
+    setTimeout(() => toast.style.display = 'none', 3000);
+  }
+
+  /* ── Sort (UI only) ── */
+  function sortJobs(val) {
+    console.log('Sort by:', val); // Hook to backend sort
+  }
+
+  /* ── View toggle ── */
+  function setView(v) {
+    const grid = document.getElementById('jobGrid');
+    grid.style.gridTemplateColumns = v === 'list' ? '1fr' : 'repeat(auto-fill,minmax(320px,1fr))';
+    document.getElementById('viewGrid').style.color = v === 'grid' ? 'var(--gold)' : 'var(--text-muted)';
+    document.getElementById('viewList').style.color = v === 'list' ? 'var(--gold)' : 'var(--text-muted)';
+  }
+</script>
+</body>
+</html>

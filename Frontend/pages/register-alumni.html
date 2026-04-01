@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alumni Registration – DANPSS</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .reg-layout { display:grid; grid-template-columns:340px 1fr; min-height:100vh; }
+    .reg-sidebar { background:linear-gradient(160deg,#F8F9FC,#FFFFFF); border-right:1px solid var(--border); padding:3rem 2.25rem; position:sticky; top:0; height:100vh; overflow:hidden; }
+    .reg-content { padding:3rem; overflow-y:auto; }
+    .benefit-list { display:flex; flex-direction:column; gap:1rem; margin-top:2rem; }
+    .benefit-item { display:flex; align-items:flex-start; gap:.875rem; }
+    .benefit-icon { width:36px;height:36px;border-radius:9px;background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.2);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:.875rem;flex-shrink:0; }
+    .benefit-text { font-size:.8625rem; color:var(--text-body); line-height:1.6; }
+    .benefit-text strong { color:var(--white); }
+    @media(max-width:900px){ .reg-layout{grid-template-columns:1fr;} .reg-sidebar{display:none;} .reg-content{padding:2rem 1.25rem;} }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="navbar-brand">
+    <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+    DAN<span class="brand-accent">PSS</span>
+  </a>
+  <div class="navbar-actions">
+    <a href="login.html" class="btn-nav-login">Sign In</a>
+    <a href="register-student.html" class="btn-nav-signup">Join as Student</a>
+  </div>
+</nav>
+<div style="height:var(--header-h)"></div>
+
+<div class="reg-layout">
+  <aside class="reg-sidebar">
+    <div style="position:relative;z-index:1">
+      <div class="section-tag" style="display:inline-block">Alumni Portal</div>
+      <h2 style="font-size:1.5rem;font-weight:800;margin-top:1rem;margin-bottom:.5rem">Join Our Alumni<br><span style="color:var(--gold)">Network</span></h2>
+      <p style="font-size:.875rem;color:var(--text-muted)">Give back, stay connected, and unlock exclusive alumni privileges.</p>
+
+      <div class="benefit-list">
+        <div class="benefit-item">
+          <div class="benefit-icon"><i class="fas fa-briefcase"></i></div>
+          <div class="benefit-text"><strong>Post Jobs & Internships</strong><br>Share opportunities from your company directly to eligible students.</div>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+          <div class="benefit-text"><strong>Mentor & Earn Points</strong><br>Guide juniors and get recognized with badges and leaderboard rankings.</div>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon"><i class="fas fa-users"></i></div>
+          <div class="benefit-text"><strong>Stay Connected</strong><br>Network with fellow alumni and stay updated on institutional developments.</div>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon"><i class="fas fa-certificate"></i></div>
+          <div class="benefit-text"><strong>Verified Profile</strong><br>Get an alumni-verified badge after admin approval, increasing your credibility.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:2.5rem;padding:1.25rem;background:rgba(99,102,241,.06);border:1px solid rgba(99,102,241,.15);border-radius:var(--radius)">
+        <div style="font-size:.75rem;font-weight:700;color:var(--cyan);margin-bottom:.4rem"><i class="fas fa-info-circle" style="margin-right:.35rem"></i>Verification Process</div>
+        <p style="font-size:.8rem;color:var(--text-muted);line-height:1.6">Your profile will be reviewed by a placement officer within 24-48 hours. You'll receive an email once approved.</p>
+      </div>
+    </div>
+  </aside>
+
+  <div class="reg-content">
+    <div style="max-width:680px">
+      <h1 style="font-size:1.75rem;font-weight:800;margin-bottom:.5rem">Alumni Registration</h1>
+      <p style="color:var(--text-muted);margin-bottom:2rem">Create your verified alumni profile. Fields marked <span style="color:var(--danger)">*</span> are required.</p>
+
+      <div id="alertZone"></div>
+
+      <form id="alumniForm" class="validated-form">
+
+        <!-- Section 1: Personal -->
+        <div class="card mb-6">
+          <div class="card-header">
+            <span class="card-title"><i class="fas fa-user" style="color:var(--gold);margin-right:.5rem"></i>Personal Information</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">First Name <span class="required">*</span></label>
+                <input type="text" name="firstName" class="form-control" placeholder="First name" required />
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Last Name <span class="required">*</span></label>
+                <input type="text" name="lastName" class="form-control" placeholder="Last name" required />
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address <span class="required">*</span></label>
+                <div class="input-group">
+                  <i class="fas fa-envelope input-icon"></i>
+                  <input type="email" name="email" class="form-control" placeholder="professional@email.com" required />
+                </div>
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone Number <span class="required">*</span></label>
+                <div class="input-group">
+                  <i class="fas fa-phone input-icon"></i>
+                  <input type="tel" name="phone" class="form-control" placeholder="+91 9876543210" required />
+                </div>
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Current City <span class="required">*</span></label>
+                <input type="text" name="city" class="form-control" placeholder="e.g. Bengaluru" required />
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Country</label>
+                <select name="country" class="form-control">
+                  <option>India</option><option>USA</option><option>UK</option><option>Canada</option><option>Australia</option><option>Germany</option><option>Singapore</option><option>Other</option>
+                </select>
+              </div>
+              <div class="form-group form-full">
+                <label class="form-label">LinkedIn Profile URL <span class="required">*</span></label>
+                <div class="input-group">
+                  <i class="fab fa-linkedin input-icon"></i>
+                  <input type="url" name="linkedin" class="form-control" placeholder="https://linkedin.com/in/yourname" required />
+                </div>
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group form-full">
+                <label class="form-label">Profile Photo</label>
+                <div class="file-upload-area">
+                  <input type="file" accept="image/*" class="hidden" />
+                  <div class="file-upload-icon"><i class="fas fa-camera"></i></div>
+                  <div class="file-upload-text">Upload your professional photo</div>
+                  <div class="file-upload-hint">JPG, PNG up to 5MB</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Academic -->
+        <div class="card mb-6">
+          <div class="card-header">
+            <span class="card-title"><i class="fas fa-university" style="color:var(--gold);margin-right:.5rem"></i>Alumni Academic Details</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-2">
+              <div class="form-group form-full">
+                <label class="form-label">Institution Attended <span class="required">*</span></label>
+                <input type="text" name="college" class="form-control" placeholder="Name of college/university" required />
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Degree <span class="required">*</span></label>
+                <select name="degree" class="form-control" required>
+                  <option value="">Select</option>
+                  <option>B.Tech</option><option>B.E.</option><option>BCA</option><option>B.Sc</option>
+                  <option>M.Tech</option><option>MBA</option><option>MCA</option><option>PhD</option>
+                </select>
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Branch / Specialization <span class="required">*</span></label>
+                <select name="branch" class="form-control" required>
+                  <option value="">Select</option>
+                  <option>Computer Science & Engineering</option>
+                  <option>Information Technology</option>
+                  <option>Electronics & Communication</option>
+                  <option>Electrical Engineering</option>
+                  <option>Mechanical Engineering</option>
+                  <option>Data Science</option>
+                  <option>Artificial Intelligence & ML</option>
+                  <option>Business Administration</option>
+                </select>
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Graduation Year <span class="required">*</span></label>
+                <select name="gradYear" class="form-control" required>
+                  <option value="">Select Year</option>
+                  <option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option>
+                  <option>2019</option><option>2018</option><option>2017</option><option>2015</option><option>Before 2015</option>
+                </select>
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Alumni ID / Roll Number</label>
+                <input type="text" name="alumniId" class="form-control" placeholder="e.g. 19B81A0512" />
+                <span class="form-hint">Helps us verify your alumni status faster.</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">CGPA (if remembered)</label>
+                <input type="number" name="cgpa" class="form-control" placeholder="e.g. 8.2" min="0" max="10" step="0.01" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Professional -->
+        <div class="card mb-6">
+          <div class="card-header">
+            <span class="card-title"><i class="fas fa-briefcase" style="color:var(--gold);margin-right:.5rem"></i>Professional Details</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">Current Job Title <span class="required">*</span></label>
+                <input type="text" name="jobTitle" class="form-control" placeholder="e.g. Senior Software Engineer" required />
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Current Company <span class="required">*</span></label>
+                <input type="text" name="company" class="form-control" placeholder="e.g. Google, Infosys, TCS" required />
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Industry</label>
+                <select name="industry" class="form-control">
+                  <option value="">Select Industry</option>
+                  <option>IT / Software</option><option>Finance / Banking</option><option>Consulting</option>
+                  <option>E-Commerce</option><option>Manufacturing</option><option>Healthcare</option>
+                  <option>Education</option><option>Government / PSU</option><option>Startup</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Years of Experience</label>
+                <select name="experience" class="form-control">
+                  <option value="">Select</option>
+                  <option>0-1 years (Fresher)</option><option>1-3 years</option><option>3-5 years</option>
+                  <option>5-8 years</option><option>8-12 years</option><option>12+ years</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Current Salary Range (Optional)</label>
+                <select name="salary" class="form-control">
+                  <option value="">Prefer not to say</option>
+                  <option>3-6 LPA</option><option>6-10 LPA</option><option>10-18 LPA</option>
+                  <option>18-30 LPA</option><option>30-50 LPA</option><option>50+ LPA</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Company Website</label>
+                <input type="url" name="companyWebsite" class="form-control" placeholder="https://company.com" />
+              </div>
+              <div class="form-group form-full">
+                <label class="form-label">Technical Skills <span class="required">*</span></label>
+                <input type="text" name="skills" class="form-control" placeholder="e.g. Java, Spring Boot, Kubernetes, System Design" required />
+                <span class="form-error"></span>
+                <span class="form-hint">Comma-separated list of skills</span>
+              </div>
+              <div class="form-group form-full">
+                <label class="form-label">Professional Bio</label>
+                <textarea name="bio" class="form-control" style="min-height:110px" placeholder="Tell students about your career journey, expertise, and what motivated you to join as a mentor…"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Mentorship Preferences -->
+        <div class="card mb-6">
+          <div class="card-header">
+            <span class="card-title"><i class="fas fa-chalkboard-teacher" style="color:var(--gold);margin-right:.5rem"></i>Mentorship Preferences</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">Willing to Mentor?</label>
+                <select name="mentorWilling" class="form-control">
+                  <option value="yes">Yes, I want to mentor</option>
+                  <option value="no">Not now, maybe later</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Sessions Available Per Month</label>
+                <select name="sessionsPerMonth" class="form-control">
+                  <option>1-2 sessions</option><option>3-4 sessions</option><option>5+ sessions</option>
+                </select>
+              </div>
+              <div class="form-group form-full">
+                <label class="form-label">Mentorship Areas</label>
+                <div style="display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.25rem">
+                  <label class="form-check"><input type="checkbox" name="mentorArea" value="career" checked /><span class="form-check-label">Career Guidance</span></label>
+                  <label class="form-check"><input type="checkbox" name="mentorArea" value="resume" /><span class="form-check-label">Resume Review</span></label>
+                  <label class="form-check"><input type="checkbox" name="mentorArea" value="interview" /><span class="form-check-label">Interview Prep</span></label>
+                  <label class="form-check"><input type="checkbox" name="mentorArea" value="technical" /><span class="form-check-label">Technical Skills</span></label>
+                  <label class="form-check"><input type="checkbox" name="mentorArea" value="startup" /><span class="form-check-label">Startup & Entrepreneurship</span></label>
+                </div>
+              </div>
+              <div class="form-group form-full">
+                <label class="form-label">Willing to Post Jobs from your Company?</label>
+                <select name="postJobs" class="form-control">
+                  <option value="yes">Yes, I can share openings</option>
+                  <option value="sometimes">Occasionally, if there are openings</option>
+                  <option value="no">No, only mentorship for now</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Account Setup -->
+        <div class="card mb-6">
+          <div class="card-header">
+            <span class="card-title"><i class="fas fa-lock" style="color:var(--gold);margin-right:.5rem"></i>Account Credentials</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">Password <span class="required">*</span></label>
+                <div class="input-group">
+                  <i class="fas fa-lock input-icon"></i>
+                  <input type="password" name="password" class="form-control" placeholder="Min. 8 characters" required />
+                </div>
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Confirm Password <span class="required">*</span></label>
+                <div class="input-group">
+                  <i class="fas fa-lock input-icon"></i>
+                  <input type="password" name="confirmPassword" class="form-control" placeholder="Re-enter password" required />
+                </div>
+                <span class="form-error"></span>
+              </div>
+              <div class="form-group form-full">
+                <label class="form-label">Upload ID Proof (for verification)</label>
+                <div class="file-upload-area">
+                  <input type="file" accept=".pdf,image/*" class="hidden" />
+                  <div class="file-upload-icon"><i class="fas fa-id-card"></i></div>
+                  <div class="file-upload-text">Upload college ID card, degree certificate, or employee ID</div>
+                  <div class="file-upload-hint">PDF or image up to 10MB</div>
+                </div>
+              </div>
+              <div class="form-group form-full">
+                <label class="form-check">
+                  <input type="checkbox" name="terms" required />
+                  <span class="form-check-label">I confirm I am a genuine alumni and agree to <a href="#" style="color:var(--gold)">Terms of Service</a> and <a href="#" style="color:var(--gold)">Alumni Code of Conduct</a></span>
+                </label>
+                <span class="form-error"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a href="../index.html" class="btn btn-outline">Cancel</a>
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-paper-plane"></i> Submit for Verification
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+  document.getElementById('alumniForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (validateForm(this)) {
+      document.getElementById('alertZone').innerHTML = `
+        <div class="alert alert-success">
+          <i class="fas fa-check-circle alert-icon"></i>
+          <div>
+            <div class="alert-title">Application Submitted!</div>
+            <div>Your alumni registration is under review. You'll receive a verification email within 24-48 hours. Once approved, you can log in and access the alumni dashboard.</div>
+          </div>
+        </div>
+      `;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+  function validateForm(f) { let ok=true; f.querySelectorAll('[required]').forEach(el=>{ if(!el.value.trim()){ok=false;} }); return ok; }
+</script>
+</body>
+</html>
